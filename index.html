@@ -97,7 +97,7 @@ const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=sessionStorage.getItem("adm")||"",admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v11";
+let monthSet=0,pvm=0,visMode=false;const VER="v11.1";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];return o};
@@ -210,8 +210,9 @@ function siteHTML(){
   const g=k=>D.site[k]??"";
   return`<div class="card"><h2>🎨 გარეგნობა</h2><div class="fm"><label>საიტის სათაური<input value="${esc(g("title"))}" onchange="ss('title',this.value)"></label><label>შრიფტი<select onchange="ss('font',this.value)">${[["sys","სტანდარტული"],["nsg","Noto Sans Georgian"],["nsrg","Noto Serif Georgian (სერიფიანი)"],["sylf","Sylfaen"],["mono","მონოსივრცული"]].map(([v,t])=>`<option value="${v}" ${(g("font")||"sys")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>ზომა<select onchange="ss('size',this.value)">${[["100","ნორმალური"],["90","მცირე"],["115","დიდი"],["130","ძალიან დიდი"]].map(([v,t])=>`<option value="${v}" ${(g("size")||"100")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>აქცენტის ფერი<input type="color" value="${g("accent")||"#0f766e"}" onchange="ss('accent',this.value)"></label></div><div class="bar" style="margin-top:10px"><button class="sm" onclick="ss('accent','')">ფერის დაბრუნება</button></div>${visHTML()}<p class="note">ბანერებს და ინფო ბლოკებს ამატებ ჩანართში „📄 გვერდი“.</p></div>`;
 }
+function pubA(a){try{return(JSON.parse(remote).admins||[]).some(x=>x.u===a.u&&x.h===a.h)}catch(e){return false}}
 function usersHTML(){
-  return`<div class="card"><h2>🔑 ადმინისტრატორები</h2><table><tr><td><b>umchedlishvili</b></td><td class="note">მთავარი ადმინი</td><td style="width:90px"></td></tr>`+D.admins.map((a,i)=>`<tr><td><b>${esc(a.u)}</b></td><td class="note">ადმინი</td><td style="white-space:nowrap"><button class="sm" onclick="resetA(${i})" title="პაროლის შეცვლა">🔑</button> <button class="d sm" onclick="rmA(${i})">✕</button></td></tr>`).join("")+`</table><div class="fm" style="margin-top:12px"><label>იუზერი<input id="nu" autocomplete="off"></label><label>პაროლი<input id="np" autocomplete="off"></label></div><div class="bar" style="margin-top:10px"><button class="p" onclick="addA()">+ ადმინის დამატება</button></div><p class="note">ახალი ადმინი შესვლას შეძლებს მას შემდეგ, რაც data.json GitHub-ზე გამოქვეყნდება. ადმინს აქვს განრიგის, თანამშრომლებისა და საიტის რედაქტირების უფლება; ადმინების მართვა მხოლოდ შენ შეგიძლია; 🔑 ღილაკით შეგიძლია ადმინს ახალი პაროლი დაუყენო, თავად ადმინებს კი საკუთარი პაროლის შეცვლა შეუძლიათ ჩანართში „👤 ჩემი პაროლი“. ცვლილებები ძალაში შედის გამოქვეყნების შემდეგ. პაროლი ინახება დაშიფრული (ჰეშის სახით), მაგრამ data.json საჯაროა, ამიტომ გამოიყენე გრძელი პაროლი.</p></div>`;
+  return`<div class="card"><h2>🔑 ადმინისტრატორები</h2><table><tr><td><b>umchedlishvili</b></td><td class="note">მთავარი ადმინი</td><td style="width:90px"></td></tr>`+D.admins.map((a,i)=>`<tr><td><b>${esc(a.u)}</b></td><td class="note">${pubA(a)?"✅ გამოქვეყნებულია":"⏳ გამოუქვეყნებელია — დააჭირე 🚀"}</td><td style="white-space:nowrap"><button class="sm" onclick="resetA(${i})" title="პაროლის შეცვლა">🔑</button> <button class="d sm" onclick="rmA(${i})">✕</button></td></tr>`).join("")+`</table><div class="fm" style="margin-top:12px"><label>იუზერი<input id="nu" autocomplete="off"></label><label>პაროლი<input id="np" autocomplete="off"></label></div><div class="bar" style="margin-top:10px"><button class="p" onclick="addA()">+ ადმინის დამატება</button></div><p class="note">ახალი ადმინი შესვლას შეძლებს მას შემდეგ, რაც data.json GitHub-ზე გამოქვეყნდება. ადმინს აქვს განრიგის, თანამშრომლებისა და საიტის რედაქტირების უფლება; ადმინების მართვა მხოლოდ შენ შეგიძლია; 🔑 ღილაკით შეგიძლია ადმინს ახალი პაროლი დაუყენო, თავად ადმინებს კი საკუთარი პაროლის შეცვლა შეუძლიათ ჩანართში „👤 ჩემი პაროლი“. ცვლილებები ძალაში შედის გამოქვეყნების შემდეგ. პაროლი ინახება დაშიფრული (ჰეშის სახით), მაგრამ data.json საჯაროა, ამიტომ გამოიყენე გრძელი პაროლი.</p></div>`;
 }
 async function hpw(u,p,s){let x=s+":"+u.toLowerCase()+":"+p;for(let i=0;i<3000;i++)x=await sha(x);return x}
 async function addA(){const u=$("#nu").value.trim(),pw=$("#np").value;
@@ -269,14 +270,17 @@ function login(){
   $("#dlg").showModal();$("#lu").focus();
 }
 async function ownerOk(pw){return D.owner&&D.owner.h?(await hpw(OWNER,pw,D.owner.salt))===D.owner.h:(await sha(OWNER+":"+pw))===HASH}
-async function doLogin(){
-  const u=$("#lu").value.trim(),pw=$("#lp").value;let r="",who="";
+async function tryLogin(u,pw){let r="",who="";
   try{
     if(D.owner&&D.owner.h){if(u.toLowerCase()===OWNER&&await hpw(OWNER,pw,D.owner.salt)===D.owner.h){r="owner";who=OWNER}}
     else if(await sha(u+":"+pw)===HASH){r="owner";who=OWNER}
     if(!r){const a=D.admins.find(x=>x.u.toLowerCase()===u.toLowerCase());if(a&&await hpw(a.u,pw,a.salt)===a.h){r="admin";who=a.u}}
   }catch(e){}
-  if(r){role=r;me=who;admin=true;sessionStorage.setItem("adm",r);sessionStorage.setItem("adm_u",who);if(r==="owner")await unlockLogs(pw);$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი")
+  return[r,who]}
+async function doLogin(){
+  const u=$("#lu").value.trim(),pw=$("#lp").value;let[r,who]=await tryLogin(u,pw);
+  if(!r){try{const j=norm(await(await fetch("data.json?t="+Date.now(),{cache:"no-store"})).json());D.admins=j.admins;D.owner=j.owner;D.logKey=j.logKey;[r,who]=await tryLogin(u,pw)}catch(e){}}
+  if(r){role=r;me=who;admin=true;sessionStorage.setItem("adm",r);sessionStorage.setItem("adm_u",who);if(r==="owner")await unlockLogs(pw);$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი — ახალი ადმინი შესვლას მხოლოდ გამოქვეყნების შემდეგ შეძლებს")
 }
 function pv(on){pvm=on;admin=!on&&!!role;render();scrollTo(0,0)}
 function ghSetup(){let c={};try{c=JSON.parse(localStorage.getItem("gh_cfg"))||{}}catch(e){}
