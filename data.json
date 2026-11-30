@@ -644,7 +644,13 @@
    ]
   }
  },
- "admins": [],
+ "admins": [
+  {
+   "u": "t.gelashvili",
+   "salt": "mx37as7tmd9j",
+   "h": "d47d580b246da7bfa026fdbdf71e840bb57de435e9ba9fbb086b70e8b6058646"
+  }
+ ],
  "logKey": {
   "pub": {
    "alg": "RSA-OAEP-256",
