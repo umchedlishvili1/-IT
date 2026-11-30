@@ -1,183 +1,208 @@
 <!DOCTYPE html>
-<html lang="ka">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; display: flex; justify-content: center; padding: 20px; }
-        #canvas { width: 100%; max-width: 720px; background: white; border-radius: 45px; padding: 35px; box-shadow: 0 30px 60px rgba(0,0,0,0.1); }
-        .live-banner { background: #0f172a; color: white; border-radius: 35px; text-align: center; padding: 35px; margin-bottom: 25px; border: 5px solid #ef4444; transition: 0.5s; animation: p 3s infinite ease-in-out; }
-        @keyframes p { 0% { transform: scale(1); box-shadow: 0 0 0 0 #ef4444b3; } 50% { transform: scale(1.01); box-shadow: 0 0 20px 5px #ef444466; } 100% { transform: scale(1); } }
-        .big-date { font-size: 48px; font-weight: 900; color: #38bdf8; margin-bottom: 10px; }
-        .live-name { font-size: 28px; font-weight: 800; color: #ffffff; }
-        .priority-box { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-        .p-card { background: #475569; padding: 15px; border-radius: 28px; color: white; text-align: center; min-height: 180px; }
-        .p-info { background: rgba(255,255,255,0.1); padding: 12px 5px; border-radius: 18px; margin-bottom: 8px; }
-        .row { padding: 15px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
-        .today-row { background: #fef2f2 !important; border-left: 8px solid #ef4444 !important; border-radius: 0 20px 20px 0; }
-        .btn-m { text-decoration: none; padding: 8px 15px; border-radius: 10px; font-weight: 800; display: inline-block; margin: 2px; background: #16a34a; color: white; font-size: 10px; }
-        .btn-viber { background: #7360f2 !important; }
-        #noteBox { border-left: 8px solid #ef4444 !important; }
-    </style>
-</head>
-<body>
-    <div id="canvas">
-        
-        <div id="liveBanner" class="live-banner">
-            <div id="liveD" class="big-date">იტვირთება...</div>
-            <div id="liveN" class="live-name">იტვირთება...</div>
-            <a id="liveP" href="#" style="font-size: 32px; color: rgb(56, 189, 248); font-weight: 900; text-decoration: none; display: block; margin: 10px 0px;">---</a>
-            <div style="display:flex; gap:15px; justify-content:center; margin-top:10px;">
-                <a id="liveC" href="#" class="btn-m btn-call" style="width:120px; padding:12px;">📞 CALL</a>
-                <a id="liveV" href="#" class="btn-m btn-viber" style="width:120px; padding:12px;">💜 VIBER</a>
-            </div>
-        </div>
-
-        <div class="priority-box">
-            <div id="wBox" class="p-card">
-                <small style="text-transform:uppercase; font-size:9px; display:block; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:5px; font-weight:800;">დასავლეთი</small>
-                <div class="p-info">
-                    <b>ზაალ გვეტაძე</b><br>568230917
-                    <div style="margin-top:8px; display:flex; gap:5px; justify-content:center;">
-                        <a href="tel:568230917" class="btn-m btn-call">📞</a>
-                        <a href="viber://chat?number=%2B995568230917" class="btn-m btn-viber">💜</a>
-                    </div>
-                </div>
-            </div>
-            
-            <div id="eBox" class="p-card">
-                <small style="text-transform:uppercase; font-size:9px; display:block; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:5px; font-weight:800;">აღმოსავლეთი</small>
-                <div class="p-info">
-                    <b>თემო გელაშვილი</b><br>577698890
-                    <div style="margin-top:8px; display:flex; gap:5px; justify-content:center;">
-                        <a href="tel:577698890" class="btn-m btn-call">📞</a>
-                        <a href="viber://chat?number=%2B995577698890" class="btn-m btn-viber">💜</a>
-                    </div>
-                </div>
-                <div class="p-info">
-                    <b>უჩა მჭედლიშვილი</b><br>599470033
-                    <div style="margin-top:8px; display:flex; gap:5px; justify-content:center;">
-                        <a href="tel:599470033" class="btn-m btn-call">📞</a>
-                        <a href="viber://chat?number=%2B995599470033" class="btn-m btn-viber">💜</a>
-                    </div>
-                </div>
-            </div>
-            
-            <div id="cBox" class="p-card" style="background:#334155;">
-                <small style="text-transform:uppercase; font-size:9px; font-weight:800;">📞 ქოლცენტრი</small>
-                <b style="font-size:24px; margin:15px 0; display:block;">8888</b>
-                <small>09:00 - 18:00</small>
-            </div>
-        </div>
-
-        <div id="noteBox" style="display: none; padding: 20px; border-radius: 25px; background: rgb(241, 245, 249); font-weight: 800; font-size: 16px; margin-bottom: 25px;"></div>
-        
-        <div id="scheduleBody"></div>
-    </div>
-
-    <script>
-        const schedule = [
-            {"day":15,"person":{"name":"შალვა გაგნიძე","phone":"551770200"}},
-            {"day":16,"person":{"name":"გუგა ბალანჩივაძე","phone":"577978792"}},
-            {"day":17,"person":{"name":"ალიკა ყალიჩავა","phone":"551688899"}},
-            {"day":18,"person":{"name":"გუგა ბალანჩივაძე","phone":"577978792"}},
-            {"day":19,"person":{"name":"გიორგი ბოჭორიშვილი","phone":"591927831"}},
-            {"day":20,"person":{"name":"გიორგი ლომიძე","phone":"555558222"}},
-            {"day":21,"person":{"name":"ბექა ტალახაძე","phone":"551982772"}},
-            {"day":22,"person":{"name":"გიორგი ბოჭორიშვილი","phone":"591927831"}},
-            {"day":23,"person":{"name":"შალვა გაგნიძე","phone":"551770200"}},
-            {"day":24,"person":{"name":"ვასილ გოგალაძე","phone":"557949827"}},
-            {"day":25,"person":{"name":"შალვა გაგნიძე","phone":"551770200"}},
-            {"day":26,"person":{"name":"გიორგი ლომიძე","phone":"555558222"}},
-            {"day":27,"person":{"name":"გუგა ბალანჩივაძე","phone":"577978792"}},
-            {"day":28,"person":{"name":"გიორგი ბოჭორიშვილი","phone":"591927831"}},
-            {"day":29,"person":{"name":"ვასილ გოგალაძე","phone":"557949827"}},
-            {"day":30,"person":{"name":"ალიკა ყალიჩავა","phone":"551688899"}},
-            {"day":31,"person":{"name":"გიორგი ლომიძე","phone":"555558222"}}
-        ];
-        const months = ["იანვარი","თებერვალი","მარტი","აპრილი","მაისი","ივნისი","ივლისი","აგვისტო","სექტემბერი","ოქტომბერი","ნოემბერი","დეკემბერი"];
-        const targetMonthStr = "2026-04";
-        const [targetY, targetMStr] = targetMonthStr.split('-').map(Number);
-        const targetM = targetMStr - 1;
-
-        // 1. სიის დინამიური გენერაცია
-        function renderSchedule() {
-            const scheduleBody = document.getElementById('scheduleBody');
-            scheduleBody.innerHTML = ''; 
-
-            schedule.forEach(item => {
-                const cleanPhone = item.person.phone.replace(/\s+/g, '');
-                const viberPhone = cleanPhone.slice(-9); // ვიბერისთვის
-                
-                const rowHTML = `
-                <div class="row" data-day="${item.day}">
-                    <div><b>${item.day} ${months[targetM]}</b></div>
-                    <div style="text-align:right">
-                        <b style="font-size:16px; display:block; color:#0f172a; margin-bottom:4px;">${item.person.name}</b>
-                        <div style="font-weight:900; color:#334155; font-size:14px; margin-bottom:5px;">${item.person.phone}</div>
-                        <div style="display:flex; gap:3px; justify-content:flex-end;">
-                            <a href="tel:${cleanPhone}" class="btn-m btn-call">📞 CALL</a>
-                            <a href="viber://chat?number=%2B995${viberPhone}" class="btn-m btn-viber">💜 VIBER</a>
-                        </div>
-                    </div>
-                </div>`;
-                scheduleBody.insertAdjacentHTML('beforeend', rowHTML);
-            });
-        }
-
-        // 2. დროის და მორიგეობის სინქრონიზაცია
-        function updateLiveSync() {
-            const now = new Date();
-            const d = now.getDate();
-            const m = now.getMonth();
-            const y = now.getFullYear();
-            
-            const isTargetMonth = (y === targetY && m === targetM);
-            const todayData = schedule.find(i => i.day === d);
-
-            // მთავარი ბანერის განახლება
-            if(isTargetMonth && todayData) {
-                const cleanPhone = todayData.person.phone.replace(/\s+/g, '');
-                
-                document.getElementById('liveD').innerText = todayData.day + " " + months[targetM];
-                document.getElementById('liveN').innerText = todayData.person.name;
-                document.getElementById('liveP').innerText = todayData.person.phone;
-                document.getElementById('liveP').href = "tel:" + cleanPhone;
-                document.getElementById('liveC').href = "tel:" + cleanPhone;
-                document.getElementById('liveV').href = "viber://chat?number=%2B995" + cleanPhone.slice(-9);
-            } else {
-                // თუ მიმდინარე დღე არ არის გრაფიკში
-                document.getElementById('liveD').innerText = d + " " + months[m];
-                document.getElementById('liveN').innerText = "მონაცემები არ არის";
-                document.getElementById('liveP').innerText = "---";
-            }
-
-            // დღეების გაფილტვრა და მონიშვნა
-            document.querySelectorAll('.row').forEach(row => {
-                row.classList.remove('today-row');
-                const rDay = parseInt(row.getAttribute('data-day'));
-                
-                if(isTargetMonth) {
-                    if(rDay < d) { 
-                        row.style.display = 'none'; // დამალე განვლილი დღეები
-                    } else { 
-                        row.style.display = 'flex'; 
-                    }
-                    
-                    if(rDay === d) { 
-                        row.classList.add('today-row'); // მონიშნე დღევანდელი
-                    }
-                } else {
-                    row.style.display = 'flex'; // სხვა თვეში აჩვენე სრულად
-                }
-            });
-        }
-
-        // ინიციალიზაცია
-        renderSchedule();
-        updateLiveSync();
-        
-        // სინქრონიზაცია ყოველ 1 წუთში (60000ms)
-        setInterval(updateLiveSync, 60000);
-    </script>
-</body>
-</html>
+<html lang="ka"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>მორიგეობის განრიგი</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--tx:#142033;--mu:#66748a;--pr:#0f766e;--pr2:#14b8a6;--bd:#e0e6ee;--hl:#ccfbf1;--sh:0 1px 2px rgba(15,30,60,.06),0 6px 20px rgba(15,30,60,.06);--cl:90%;--ct:25%;--r:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1118;--card:#141c27;--tx:#e8eef7;--mu:#8d9bb0;--pr:#2dd4bf;--pr2:#0f766e;--bd:#243145;--hl:#12363a;--sh:0 1px 2px #0005,0 8px 24px #0004;--cl:28%;--ct:88%}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Georgian","Segoe UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+.w{max-width:1000px;margin:auto;padding:0 16px 40px}
+header{position:sticky;top:0;z-index:20;margin:0 -16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+h1{font-size:19px;margin:0;display:flex;gap:8px;align-items:center}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px;margin-top:16px;box-shadow:var(--sh)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}button:active,.btn:active{transform:none}
+.p{background:var(--pr);color:#fff;border-color:var(--pr)}[data-theme=x]{}
+@media(prefers-color-scheme:dark){.p{color:#042f2e}}
+.g{background:#16a34a;color:#fff;border-color:#16a34a}.v{background:#7360f2;color:#fff;border-color:#7360f2}.d{color:#dc2626}.sm{padding:6px 10px;font-size:13px}
+.hero{margin-top:16px;border-radius:22px;padding:24px;color:#fff;background:linear-gradient(135deg,#0f766e,#0ea5a4 55%,#22c55e);box-shadow:0 12px 32px rgba(15,118,110,.35);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:#ffffff1c}
+.hero .lb{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.9;display:flex;gap:8px;align-items:center}
+.live{width:9px;height:9px;border-radius:50%;background:#bbf7d0;box-shadow:0 0 0 0 #bbf7d0;animation:pl 1.8s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 10px #bbf7d000}100%{box-shadow:0 0 0 0 #bbf7d000}}
+.duty{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+.duty+.duty{padding-top:16px;border-top:1px solid #ffffff40}
+.duty .in{flex:1;min-width:180px}.nm{font-size:28px;font-weight:800;line-height:1.15}.ph{opacity:.9;font-size:17px;margin-top:2px;letter-spacing:.02em}
+.hero .btn{padding:13px 20px;font-size:16px;border:0}.hero .g{background:#fff;color:#0f766e}
+.nx{margin-top:18px;font-size:14px;opacity:.95;position:relative;z-index:1}
+.av{--h:200;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:hsl(var(--h) 55% 42%)}
+.av.lg{width:68px;height:68px;font-size:24px;background:#ffffff30;border:2px solid #ffffff80}
+.up{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.u{flex:none;min-width:104px;border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:13px;background:var(--bg)}
+.u b{display:block;color:var(--mu);font-size:11px;text-transform:uppercase}.u span{font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{text-align:center;color:var(--mu);font-size:12px;font-weight:600;padding:4px 0}
+.day{min-height:82px;border:1px solid var(--bd);border-radius:10px;padding:5px;font-size:12px;overflow:hidden;background:var(--card)}
+.day.we{background:color-mix(in srgb,var(--bg) 60%,var(--card))}.day.o{opacity:.0;border:0;background:none}
+.day>b{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+.day.t{border:2px solid var(--pr);background:var(--hl)}.day.t>b{color:var(--pr)}.day.sel{outline:3px solid #f59e0b}
+.chip{display:block;margin-top:2px;padding:2px 6px;border-radius:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:hsl(var(--h) 70% var(--cl));color:hsl(var(--h) 60% var(--ct))}
+.adm .day:not(.o){cursor:pointer}.adm .day:not(.o):hover{border-color:var(--pr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.ct{display:flex;gap:12px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg)}
+.ct .in{flex:1;min-width:0}.ct b{display:block}.ct .m{color:var(--mu);font-size:13px}
+.ct .bt{display:flex;gap:6px}.ct .btn{padding:8px 10px}
+input[type=text],input[type=password],input:not([type]){font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);width:100%}
+input:focus{outline:2px solid var(--pr2);border-color:transparent}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}td{padding:0 4px}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:#fef3c7;color:#92400e;font-weight:600}
+.tabs{display:inline-flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px;margin-top:16px;gap:4px}.tabs button{border:0;box-shadow:none}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--tx);width:min(420px,92vw);padding:22px;box-shadow:0 24px 60px #0006}
+dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}
+label.c{display:flex;gap:10px;padding:9px 10px;align-items:center;border-radius:10px;cursor:pointer}label.c:hover{background:var(--bg)}label.c input{width:18px;height:18px;accent-color:var(--pr)}
+.note{font-size:12.5px;color:var(--mu)}
+#ts{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#111c;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:99;pointer-events:none;backdrop-filter:blur(8px)}#ts.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){.day{min-height:62px;padding:3px;font-size:10px}.chip{padding:1px 3px;font-size:10px}.nm{font-size:23px}.hero{padding:18px}.card{padding:14px}}
+@media print{header,.tabs,.bar,.up,#ct-card,.note{display:none!important}body{background:#fff}.hero{box-shadow:none}}
+</style></head><body><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
+<script>
+const DEFAULT={"employees":[{"id":"e1","name":"შალვა გაგნიძე","phone":"551770200"},{"id":"e2","name":"გუგა ბალანჩივაძე","phone":"577978792"},{"id":"e3","name":"აკო ყალიჩავა","phone":"551688899"},{"id":"e4","name":"გიორგი ბოჭორიშვილი","phone":"591927831"},{"id":"e5","name":"გიორგი ლომიძე","phone":"555558222"},{"id":"e6","name":"ზაზა დემეტრაშვილი","phone":"591111887"},{"id":"e7","name":"ალექსანდრე ტუხაშვილი","phone":"595391916"},{"id":"e8","name":"ვასო გოგალაძე","phone":"557949827"},{"id":"e9","name":"გიორგი ტარყაშვილი","phone":""}],"schedule":{"2026-12-01":["e8"],"2026-12-02":["e3"],"2026-12-03":["e4"],"2026-12-04":["e5"],"2026-12-05":["e2"],"2026-12-06":["e7"],"2026-12-07":["e9"],"2026-12-08":["e3"],"2026-12-09":["e6"],"2026-12-10":["e8"],"2026-12-11":["e1"],"2026-12-12":["e4"],"2026-12-13":["e5"],"2026-12-14":["e2"],"2026-12-15":["e7"],"2026-12-16":["e9"],"2026-12-17":["e1"],"2026-12-18":["e6"],"2026-12-19":["e8"],"2026-12-20":["e1"],"2026-12-21":["e4"],"2026-12-22":["e5"],"2026-12-23":["e2"],"2026-12-24":["e7"],"2026-12-25":["e9"],"2026-12-26":["e3"],"2026-12-27":["e6"],"2026-12-28":["e8"],"2026-12-29":["e1"],"2026-12-30":["e4"],"2026-12-31":["e9"],"2027-01-01":["e9"],"2027-01-02":["e8"],"2027-01-03":["e3"],"2027-01-04":["e7"],"2027-01-05":["e6"],"2027-01-06":["e8"],"2027-01-07":["e1"],"2027-01-08":["e4"],"2027-01-09":["e5"],"2027-01-10":["e2"],"2027-01-11":["e7"],"2027-01-12":["e9"],"2027-01-13":["e3"],"2027-01-14":["e6"],"2027-01-15":["e8"],"2027-01-16":["e1"],"2027-01-17":["e4"],"2027-01-18":["e5"],"2027-01-19":["e6"],"2027-01-20":["e7"],"2027-01-21":["e9"],"2027-01-22":["e3"],"2027-01-23":["e6"],"2027-01-24":["e8"],"2027-01-25":["e1"],"2027-01-26":["e4"],"2027-01-27":["e5"],"2027-01-28":["e2"],"2027-01-29":["e7"],"2027-01-30":["e9"],"2027-01-31":["e3"],"2027-02-01":["e6"],"2027-02-02":["e8"],"2027-02-03":["e1"],"2027-02-04":["e4"],"2027-02-05":["e5"],"2027-02-06":["e2"],"2027-02-07":["e7"],"2027-02-08":["e9"],"2027-02-09":["e3"],"2027-02-10":["e6"],"2027-02-11":["e8"],"2027-02-12":["e1"],"2027-02-13":["e4"],"2027-02-14":["e5"],"2027-02-15":["e2"],"2027-02-16":["e7"],"2027-02-17":["e9"],"2027-02-18":["e3"],"2027-02-19":["e6"],"2027-02-20":["e8"],"2027-02-21":["e1"],"2027-02-22":["e4"],"2027-02-23":["e5"],"2027-02-24":["e2"],"2027-02-25":["e7"],"2027-02-26":["e9"],"2027-02-27":["e3"],"2027-02-28":["e6"],"2027-03-01":["e8"],"2027-03-02":["e1"],"2027-03-03":["e4"],"2027-03-04":["e5"],"2027-03-05":["e2"],"2027-03-06":["e7"],"2027-03-07":["e9"],"2027-03-08":["e3"],"2027-03-09":["e6"],"2027-03-10":["e8"],"2027-03-11":["e1"],"2027-03-12":["e4"],"2027-03-13":["e5"],"2027-03-14":["e2"],"2027-03-15":["e7"],"2027-03-16":["e9"],"2027-03-17":["e3"],"2027-03-18":["e6"],"2027-03-19":["e8"],"2027-03-20":["e1"],"2027-03-21":["e4"],"2027-03-22":["e5"],"2027-03-23":["e2"],"2027-03-24":["e7"],"2027-03-25":["e9"],"2027-03-26":["e3"],"2027-03-27":["e6"],"2027-03-28":["e8"],"2027-03-29":["e1"],"2027-03-30":["e4"],"2027-03-31":["e5"],"2027-04-01":["e2"],"2027-04-02":["e7"],"2027-04-03":["e9"],"2027-04-04":["e3"],"2027-04-05":["e6"],"2027-04-06":["e8"],"2027-04-07":["e1"],"2027-04-08":["e4"],"2027-04-09":["e5"],"2027-04-10":["e2"],"2027-04-11":["e7"],"2027-04-12":["e9"],"2027-04-13":["e3"],"2027-04-14":["e6"],"2027-04-15":["e8"],"2027-04-16":["e1"],"2027-04-17":["e4"],"2027-04-18":["e5"],"2027-04-19":["e2"],"2027-04-20":["e7"],"2027-04-21":["e9"],"2027-04-22":["e3"],"2027-04-23":["e6"],"2027-04-24":["e8"],"2027-04-25":["e1"],"2027-04-26":["e4"],"2027-04-27":["e5"],"2027-04-28":["e2"],"2027-04-29":["e7"],"2027-04-30":["e9"],"2027-06-01":["e4"],"2027-06-02":["e5"],"2027-06-03":["e2"],"2027-06-04":["e7"],"2027-06-05":["e9"],"2027-06-06":["e3"],"2027-06-07":["e6"],"2027-06-08":["e8"],"2027-06-09":["e1"],"2027-06-10":["e4"],"2027-06-11":["e5"],"2027-06-12":["e2"],"2027-06-13":["e7"],"2027-06-14":["e9"],"2027-06-15":["e3"],"2027-06-16":["e6"],"2027-06-17":["e8"],"2027-06-18":["e1"],"2027-06-19":["e4"],"2027-06-20":["e5"],"2027-06-21":["e2"],"2027-06-22":["e7"],"2027-06-23":["e9"],"2027-06-24":["e3"],"2027-06-25":["e6"],"2027-06-26":["e8"],"2027-06-27":["e1"],"2027-06-28":["e4"],"2027-06-29":["e5"],"2027-06-30":["e2"]}};
+const HASH="e5ca42feb9c4fb1db7180246bd2557befccb85890877ff64f33d194d275740e0";
+const MN=["იანვარი","თებერვალი","მარტი","აპრილი","მაისი","ივნისი","ივლისი","აგვისტო","სექტემბერი","ოქტომბერი","ნოემბერი","დეკემბერი"];
+const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ","კვი"],WF=["ორშაბათი","სამშაბათი","ოთხშაბათი","ხუთშაბათი","პარასკევი","შაბათი","კვირა"];
+let D={employees:[],schedule:{}},remote="",admin=sessionStorage.getItem("adm")==="1",tab="cal",swap=null,swapMode=false,q="",lastDay="";
+let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const emp=id=>D.employees.find(e=>e.id===id),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hue=id=>Math.max(0,D.employees.findIndex(e=>e.id===id))*47%360;
+const ini=n=>(n||"").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("")||"?";
+const shortN=n=>{const p=(n||"").trim().split(/\s+/);return p[0]+(p[1]?" "+p[1][0]+".":"")};
+const av=(e,c)=>`<span class="av ${c||""}" style="--h:${hue(e.id)}">${esc(ini(e.name))}</span>`;
+function intl(p){let d=String(p||"").replace(/\D/g,"");if(d.length===9&&d[0]==="5")d="995"+d;if(d.length===10&&d[0]==="0")d="995"+d.slice(1);return d}
+function fmtPh(p){const d=String(p||"").replace(/\D/g,"").slice(-9);return d.length===9?d.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/,"$1 $2 $3 $4"):p}
+function toast(m){const t=$("#ts");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
+const save=()=>{try{localStorage.setItem("duty_draft",JSON.stringify(D))}catch(e){}};
+const dirty=()=>admin&&JSON.stringify(D)!==remote;
+const onDuty=d=>(D.schedule[iso(d)]||[]).map(emp).filter(Boolean);
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const wdi=d=>(d.getDay()+6)%7;
+async function load(force){
+  let j=null;try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(r.ok)j=await r.json()}catch(e){}
+  if(!j||!j.employees)j=DEFAULT;remote=JSON.stringify(j);D=JSON.parse(remote);
+  if(admin&&!force){try{const dr=JSON.parse(localStorage.getItem("duty_draft"));if(dr&&dr.employees)D=dr}catch(e){}}
+  render();
+}
+function btns(e,big){if(!intl(e.phone))return`<span class="note">ნომერი არ არის</span>`;
+  return`<a class="btn g" href="tel:+${intl(e.phone)}">📞 დარეკვა</a><a class="btn v" href="viber://chat?number=%2B${intl(e.phone)}">💬 Viber</a>`}
+function render(){
+  const now=new Date(),td=onDuty(now),tm=onDuty(addDays(now,1));lastDay=iso(now);
+  let h=`<header><h1>🗓 მორიგეობა</h1><div class="bar">`+
+  (dirty()?`<span class="pill">● გამოუქვეყნებელი ცვლილებები</span>`:"")+
+  `<button onclick="dl()">⬇ Excel</button><button onclick="print()">🖨</button>`+
+  (admin?`<button onclick="$('#xf').click()">⬆ Excel</button><input type="file" id="xf" hidden accept=".xlsx,.xls,.csv" onchange="ul(this)"><button class="p" onclick="dj()">💾 data.json</button><button onclick="logout()">გასვლა</button>`:`<button onclick="login()">🔐 ადმინი</button>`)+`</div></header>`;
+  h+=`<section class="hero"><div class="lb"><i class="live"></i>დღეს მორიგეა · ${now.getDate()} ${MN[now.getMonth()]}, ${WF[wdi(now)]}</div>`;
+  h+=td.length?td.map(e=>`<div class="duty">${av(e,"lg")}<div class="in"><div class="nm">${esc(e.name)}</div><div class="ph">${esc(fmtPh(e.phone))}</div></div><div class="bar">${btns(e)}</div></div>`).join(""):`<div class="duty"><div class="nm">მორიგე არ არის მითითებული</div></div>`;
+  h+=`<div class="nx">ხვალ: <b>${tm.length?tm.map(e=>esc(e.name)).join(", "):"—"}</b></div></section>`;
+  h+=`<div class="card"><h2>მომდევნო 7 დღე</h2><div class="up">`+[1,2,3,4,5,6,7].map(i=>{const d=addDays(now,i),l=onDuty(d);return`<div class="u"><b>${WD[wdi(d)]} · ${d.getDate()} ${MN[d.getMonth()].slice(0,3)}</b><span>${l.length?l.map(e=>esc(shortN(e.name))).join("<br>"):"—"}</span></div>`}).join("")+`</div></div>`;
+  if(admin)h+=`<div class="tabs"><button class="${tab==="cal"?"p":""}" onclick="tab='cal';render()">📅 განრიგი</button><button class="${tab==="emp"?"p":""}" onclick="tab='emp';render()">👥 თანამშრომლები</button></div>`;
+  h+=(!admin||tab==="cal")?calHTML():empHTML();
+  h+=`<div class="card" id="ct-card"><h2>საკონტაქტო ინფორმაცია</h2><input type="text" placeholder="🔎 ძებნა სახელით ან ნომრით" value="${esc(q)}" oninput="q=this.value;rc()"><div class="grid" id="ct" style="margin-top:12px"></div></div>`;
+  if(admin)h+=`<p class="note">ცვლილებები ინახება ამ ბრაუზერში. სხვებისთვის გამოსაქვეყნებლად ჩამოტვირთე „💾 data.json“ და ატვირთე GitHub-ზე რეპოზიტორიაში ძველის ნაცვლად.${dirty()?` <a href="#" onclick="resetD();return false">დაბრუნება გამოქვეყნებულ ვერსიაზე</a>`:""}</p>`;
+  const a=$("#app");a.className="w"+(admin?" adm":"");a.innerHTML=h;rc();
+}
+function rc(){
+  const k=q.trim().toLowerCase(),l=D.employees.filter(e=>!k||e.name.toLowerCase().includes(k)||String(e.phone).includes(k));
+  $("#ct").innerHTML=l.map(e=>`<div class="ct">${av(e)}<div class="in"><b>${esc(e.name)}</b><span class="m">${esc(fmtPh(e.phone))||"—"}</span></div><div class="bt">${intl(e.phone)?`<a class="btn g" href="tel:+${intl(e.phone)}">📞</a><a class="btn v" href="viber://chat?number=%2B${intl(e.phone)}">💬</a>`:""}</div></div>`).join("")||`<span class="note">ვერაფერი მოიძებნა</span>`;
+}
+function monthCount(id){const p=cur.getFullYear()+"-"+pad(cur.getMonth()+1);return Object.entries(D.schedule).filter(([k,v])=>k.startsWith(p)&&v.includes(id)).length}
+function calHTML(){
+  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),off=wdi(new Date(y,m,1)),ti=iso(new Date());
+  let h=`<div class="card"><h2><button class="sm" onclick="mv(-1)">◀</button><span>${MN[m]} ${y}</span><span class="bar"><button class="sm" onclick="mv(0)">დღეს</button><button class="sm" onclick="mv(1)">▶</button></span></h2>`;
+  if(admin)h+=`<div class="bar" style="margin-bottom:12px"><button class="${swapMode?"p":""}" onclick="swapMode=!swapMode;swap=null;render()">🔄 გადანაცვლება${swapMode?(swap?" — აირჩიე მეორე დღე":" — აირჩიე პირველი დღე"):""}</button><span class="note">დღეზე დაჭერა — მორიგის არჩევა</span></div>`;
+  h+=`<div class="cal">`+WD.map(w=>`<div class="h">${w}</div>`).join("")+`<div class="day o"></div>`.repeat(off);
+  for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),l=(D.schedule[k]||[]).map(emp).filter(Boolean),c=(off+d-1)%7;
+    h+=`<div class="day${c>4?" we":""}${k===ti?" t":""}${swap===k?" sel":""}" ${admin?`onclick="pick('${k}')"`:""}><b>${d}</b>${l.map(e=>`<span class="chip" style="--h:${hue(e.id)}" title="${esc(e.name)}">${esc(shortN(e.name))}</span>`).join("")}</div>`}
+  return h+`</div></div>`;
+}
+function empHTML(){
+  return`<div class="card"><h2>თანამშრომლები <span class="note">მორიგეობა ${MN[cur.getMonth()]}ში</span></h2><table>`+D.employees.map(e=>`<tr><td style="width:48px">${av(e)}</td><td><input value="${esc(e.name)}" placeholder="სახელი გვარი" onchange="ed('${e.id}','name',this.value)"></td><td><input value="${esc(e.phone)}" placeholder="ტელეფონი" inputmode="tel" onchange="ed('${e.id}','phone',this.value)"></td><td style="width:50px;text-align:center"><b>${monthCount(e.id)}</b></td><td style="width:50px"><button class="d sm" onclick="rm('${e.id}')">✕</button></td></tr>`).join("")+`</table><div class="bar"><button class="p" onclick="addE()">+ დამატება</button></div></div>`;
+}
+function mv(x){cur=x?new Date(cur.getFullYear(),cur.getMonth()+x,1):new Date(new Date().getFullYear(),new Date().getMonth(),1);render()}
+function ed(id,f,v){emp(id)[f]=v.trim();save();render();toast("შენახულია")}
+function addE(){D.employees.push({id:uid(),name:"",phone:""});save();render();toast("დაემატა — ჩაწერე სახელი")}
+function rm(id){const e=emp(id);if(!confirm("წავშალო: "+(e.name||"უსახელო")+"?"))return;D.employees=D.employees.filter(x=>x.id!==id);for(const k in D.schedule){D.schedule[k]=D.schedule[k].filter(x=>x!==id);if(!D.schedule[k].length)delete D.schedule[k]}save();render();toast("წაიშალა")}
+function resetD(){if(!confirm("დრაფტი წაიშლება. გაგრძელება?"))return;localStorage.removeItem("duty_draft");load(true);toast("აღდგა გამოქვეყნებული ვერსია")}
+function pick(k){
+  if(swapMode){if(!swap){swap=k;render();return}
+    const a=D.schedule[swap]||[],b=D.schedule[k]||[];D.schedule[swap]=b;D.schedule[k]=a;
+    [swap,k].forEach(x=>{if(!D.schedule[x].length)delete D.schedule[x]});swap=null;swapMode=false;save();render();toast("მორიგეები გადანაცვლდა");return}
+  const sel=D.schedule[k]||[],dt=new Date(k+"T12:00");
+  $("#dlg").innerHTML=`<h2>${dt.getDate()} ${MN[dt.getMonth()]}, ${WF[wdi(dt)]}</h2>`+(D.employees.length?D.employees.map(e=>`<label class="c"><input type="checkbox" value="${e.id}" ${sel.includes(e.id)?"checked":""}>${av(e)}<span>${esc(e.name||"(უსახელო)")}</span></label>`).join(""):"ჯერ დაამატე თანამშრომლები")+`<div class="bar" style="margin-top:14px"><button class="p" onclick="okDay('${k}')">შენახვა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  $("#dlg").showModal();
+}
+function okDay(k){const v=[...document.querySelectorAll("#dlg input:checked")].map(i=>i.value);v.length?D.schedule[k]=v:delete D.schedule[k];save();$("#dlg").close();render();toast("განრიგი განახლდა")}
+function sha256js(s){
+ const m=new TextEncoder().encode(s),K=[],H=[];let p=2,n=0;
+ while(n<64){let ok=1;for(let i=2;i*i<=p;i++)if(p%i==0){ok=0;break}
+  if(ok){if(n<8)H[n]=(Math.pow(p,.5)%1)*4294967296|0;K[n++]=(Math.pow(p,1/3)%1)*4294967296|0}p++}
+ const L=m.length,N=((L+8)>>6)+1,W=new Int32Array(N*16);
+ for(let i=0;i<L;i++)W[i>>2]|=m[i]<<(24-(i&3)*8);
+ W[L>>2]|=0x80<<(24-(L&3)*8);W[N*16-1]=L*8;
+ const R=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<N*16;o+=16){const w=new Int32Array(64);for(let i=0;i<16;i++)w[i]=W[o+i];
+  for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(R(a,7)^R(a,18)^(a>>>3))+w[i-7]+(R(c,17)^R(c,19)^(c>>>10)))|0}
+  let[a,b,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){const t1=(h+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((R(a,2)^R(a,13)^R(a,22))+((a&b)^(a&c)^(b&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+  [a,b,c,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0)}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
+async function sha(s){if(!(window.crypto&&crypto.subtle))return sha256js(s);const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function login(){
+  $("#dlg").innerHTML=`<h2>🔐 ადმინ პანელი</h2><p><input id="lu" placeholder="იუზერი" autocomplete="username"></p><p><input id="lp" type="password" placeholder="პაროლი" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></p><div class="bar"><button class="p" onclick="doLogin()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  $("#dlg").showModal();$("#lu").focus();
+}
+async function doLogin(){
+  let ok=false;try{ok=await sha($("#lu").value.trim()+":"+$("#lp").value)===HASH}catch(e){}
+  if(ok){admin=true;sessionStorage.setItem("adm","1");$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი")
+}
+function logout(){admin=false;sessionStorage.removeItem("adm");load()}
+function dj(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="data.json";a.click();toast("ატვირთე data.json GitHub-ზე")}
+function dl(){
+  const wb=XLSX.utils.book_new(),by={};
+  Object.keys(D.schedule).sort().forEach(k=>(by[k.slice(0,7)]=by[k.slice(0,7)]||[]).push(k));
+  Object.keys(by).forEach(ym=>{const[y,m]=ym.split("-").map(Number),t=MN[m-1]+" "+y,n=new Date(y,m,0).getDate(),rows=[["მორიგეობა - "+t]];
+    for(let d=1;d<=n;d++){const k=ym+"-"+pad(d);rows.push([WF[wdi(new Date(y,m-1,d))],pad(d)+"."+pad(m)+"."+y,(D.schedule[k]||[]).map(emp).filter(Boolean).map(e=>e.name).join(" / ")])}
+    const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:14},{wch:12},{wch:36}];XLSX.utils.book_append_sheet(wb,ws,t)});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["სახელი გვარი","ტელეფონი"],...D.employees.map(e=>[e.name,e.phone])]),"საკონტაქტო");
+  XLSX.writeFile(wb,"morigeoba.xlsx");toast("Excel ჩამოიტვირთა");
+}
+function pd(v){
+  if(v instanceof Date)return iso(new Date(v.getTime()+12*36e5));
+  if(typeof v==="number"&&v>30000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())}
+  const s=String(v||"").trim();let m;
+  if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return m[1]+"-"+pad(m[2])+"-"+pad(m[3]);
+  if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))return m[3]+"-"+pad(m[2])+"-"+pad(m[1]);
+  return null;
+}
+function lev(a,b){const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function findE(n,list){n=n.trim().replace(/\s+/g," ");let x=list.find(e=>e.name===n);if(x)return x;let best=null,bd=3;list.forEach(e=>{const d=lev(e.name,n);if(d<bd){bd=d;best=e}});return best}
+function ul(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=e=>{try{
+    const wb=XLSX.read(e.target.result,{type:"array",cellDates:true}),ND={employees:D.employees.map(x=>({...x})),schedule:{...D.schedule}},seen={},created=[];
+    const person=n=>{let x=findE(n,ND.employees);if(!x){x={id:uid(),name:n.trim().replace(/\s+/g," "),phone:""};ND.employees.push(x);created.push(x.name)}return x};
+    const put=(d,n)=>{if(!seen[d]){ND.schedule[d]=[];seen[d]=1}const x=person(n);if(!ND.schedule[d].includes(x.id))ND.schedule[d].push(x.id)};
+    wb.SheetNames.forEach(sn=>{
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:""});
+      if(/კონტაქტ|contact/i.test(sn)){rows.slice(1).forEach(r=>{const n=String(r[0]||"").trim();if(!n)return;const ph=String(r[1]||"").trim(),x=findE(n,ND.employees);if(x){if(ph)x.phone=ph}else ND.employees.push({id:uid(),name:n,phone:ph})});return}
+      rows.forEach(r=>{
+        const d=pd(r[1]);
+        if(d){String(r[2]||"").split(/\s*[\/,;+]\s*/).map(s=>s.trim()).filter(Boolean).forEach(n=>put(d,n));return}
+        const d0=pd(r[0]);if(d0&&String(r[1]||"").trim())put(d0,String(r[1]))});
+    });
+    const days=Object.keys(seen).length;
+    if(!days){toast("განრიგი ფაილში ვერ ვიპოვე");inp.value="";return}
+    D=ND;save();render();toast("ჩაიტვირთა "+days+" დღე");
+    if(created.length)setTimeout(()=>alert("ახალი თანამშრომლები (ნომერი არ აქვთ, დაამატე „თანამშრომლებში“):\n"+created.join("\n")),300);
+  }catch(err){console.error(err);toast("ფაილის წაკითხვა ვერ მოხერხდა")}inp.value=""};
+  r.readAsArrayBuffer(f);
+}
+load();
+setInterval(()=>{if($("#dlg").open)return;const t=iso(new Date());if(!admin)load();else if(t!==lastDay)render();lastDay=t},60000);
+</script></body></html>
