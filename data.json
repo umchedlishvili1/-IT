@@ -600,15 +600,27 @@
     "id": "bmx2wkqxug6lt",
     "kind": "banner",
     "on": true,
-    "aud": "admin",
+    "aud": "all",
     "name": "მნიშვნელოვანი",
-    "details": "საიტი არ გაუზიაროთ არავის",
+    "details": "საიტი არ გაუზიაროთ არავის,   ინტრაში დააფიქსირეთ ვიზიტები",
     "icon": "📢",
     "style": "warn",
-    "anim": "shine"
+    "anim": "marquee"
+   },
+   {
+    "id": "bmx33svwygyqv",
+    "kind": "banner",
+    "on": true,
+    "aud": "admin",
+    "name": "",
+    "details": "",
+    "icon": "📢",
+    "style": "info",
+    "anim": "none"
    }
   ],
   "layout": [
+   "bmx33svwygyqv",
    "hero",
    "bmx2wkqxug6lt",
    "up",
