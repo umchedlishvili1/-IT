@@ -590,5 +590,27 @@
   "2027-06-30": [
    "mx2ustvlo1wl"
   ]
- }
+ },
+ "site": {
+  "blocks": [
+   {
+    "id": "bmx2wkqxug6lt",
+    "kind": "banner",
+    "on": true,
+    "aud": "admin",
+    "name": "მნიშვნელოვანი",
+    "details": "საიტი არ გაუზიაროთ არავის",
+    "icon": "📢",
+    "style": "warn",
+    "anim": "shine"
+   }
+  ],
+  "layout": [
+   "hero",
+   "bmx2wkqxug6lt",
+   "up",
+   "cal"
+  ]
+ },
+ "admins": []
 }
