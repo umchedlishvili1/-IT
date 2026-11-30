@@ -91,7 +91,7 @@ const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=sessionStorage.getItem("adm")||"",admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0;const VER="v6";
+let monthSet=0,pvm=0;const VER="v7";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];return o};
@@ -172,13 +172,13 @@ function render(){
   applySite();
   const now=new Date(),T=admin?(tab==="users"&&role!=="owner"?"cal":tab):"cal";lastDay=iso(now);
   let h=`<header><h1>🗓 ${esc(D.site.title||"მორიგეობა")}</h1><div class="bar">`+
-  (dirty()?`<span class="pill">● გამოუქვეყნებელი ცვლილებები</span>`:"")+
+  (dirty()?`<span class="pill" style="cursor:pointer" onclick="pub()">● გამოუქვეყნებელი ცვლილებები — დააჭირე</span>`:"")+
   `<button onclick="dl()">⬇ Excel</button><button onclick="print()">🖨</button>`+
-  (admin?`<button onclick="$('#xf').click()">⬆ Excel</button><input type="file" id="xf" hidden accept=".xlsx,.xls,.csv" onchange="ul(this)"><button class="p" onclick="dj()">💾 data.json</button><button onclick="logout()">გასვლა</button>`:`<button onclick="login()">🔐 ადმინი</button>`)+`</div></header>`;
+  (admin?`<button onclick="$('#xf').click()">⬆ Excel</button><input type="file" id="xf" hidden accept=".xlsx,.xls,.csv" onchange="ul(this)"><button onclick="pv(1)" title="ვიზიტორის ხედი">👁</button><button onclick="dj()" title="data.json ჩამოტვირთვა">💾</button><button class="p" onclick="pub()">🚀 გამოქვეყნება</button><button onclick="logout()">გასვლა</button>`:(pvm?`<button class="p" onclick="pv(0)">← ადმინში დაბრუნება</button>`:`<button onclick="login()">🔐 ადმინი</button>`))+`</div></header>`;
   if(admin)h+=`<div class="tabs">`+[["cal","📄 გვერდი"],["emp","👥 თანამშრომლები"],["site","🎨 გარეგნობა"],...(role==="owner"?[["users","🔑 ადმინები"]]:[])].map(([k,t])=>`<button class="${T===k?"p":""}" onclick="tab='${k}';render()">${t}</button>`).join("")+`</div>`;
   if(T==="cal")h+=(admin?`<p class="note" style="margin:12px 0 0">ბანერის ან ინფო ბლოკის დასამატებლად დააჭირე „+“ ღილაკს სასურველ ადგილას. ↑ ↓ — გადაადგილება, ✎ — რედაქტირება, 👁 — დამალვა, 🗑 — წაშლა.</p>`:"")+pageHTML(now);
   else h+=T==="emp"?empHTML():T==="site"?siteHTML():usersHTML();
-  if(admin)h+=`<p class="note">ცვლილებები ინახება ამ ბრაუზერში. სხვებისთვის გამოსაქვეყნებლად ჩამოტვირთე „💾 data.json“ და ატვირთე GitHub-ზე რეპოზიტორიაში ძველის ნაცვლად.${dirty()?` <a href="#" onclick="resetD();return false">დაბრუნება გამოქვეყნებულ ვერსიაზე</a>`:""}</p>`;
+  if(admin)h+=`<p class="note">ცვლილებები ინახება ამ ბრაუზერში და სხვებისთვის გამოჩნდება მხოლოდ „🚀 გამოქვეყნების“ შემდეგ. <a href="#" onclick="ghSetup();return false">⚙ გამოქვეყნების პარამეტრები</a>.${dirty()?` <a href="#" onclick="resetD();return false">დაბრუნება გამოქვეყნებულ ვერსიაზე</a>`:""}</p>`;
   h+=`<p class="note" style="text-align:center;margin-top:24px">${VER}</p>`;
   const a=$("#app");a.className="w"+(admin?" adm":"");a.innerHTML=h;a.style.zoom=(D.site.size||100)/100;
 }
@@ -247,7 +247,27 @@ async function doLogin(){
   try{if(await sha(u+":"+pw)===HASH)r="owner";else{const a=D.admins.find(x=>x.u.toLowerCase()===u.toLowerCase());if(a&&await hpw(a.u,pw,a.salt)===a.h)r="admin"}}catch(e){}
   if(r){role=r;admin=true;sessionStorage.setItem("adm",r);$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი")
 }
-function logout(){admin=false;role="";tab="cal";sessionStorage.removeItem("adm");load()}
+function pv(on){pvm=on;admin=!on&&!!role;render();scrollTo(0,0)}
+function ghSetup(){let c={};try{c=JSON.parse(localStorage.getItem("gh_cfg"))||{}}catch(e){}
+  const h=location.hostname,g=h.endsWith(".github.io")?h.split(".")[0]+"/"+(location.pathname.split("/")[1]||h):"";
+  $("#dlg").innerHTML=`<h2>⚙ გამოქვეყნების პარამეტრები</h2><div class="fm1"><label>რეპოზიტორია (მფლობელი/სახელი)<input id="gr" value="${esc(c.repo||g)}" placeholder="username/repo"></label><label>GitHub ტოკენი<input id="gt" type="password" value="${esc(c.token||"")}" placeholder="github_pat_..."></label></div><p class="note">ერთჯერადი მოქმედებაა: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. „Repository access“: Only select repositories → შენი რეპოზიტორია. „Permissions → Contents“: Read and write. ტოკენი ინახება მხოლოდ ამ ბრაუზერში.</p><div class="bar"><button class="p" onclick="ghSave()">შენახვა</button>${c.token?`<button class="d" onclick="localStorage.removeItem('gh_cfg');$('#dlg').close();toast('ტოკენი წაიშალა')">წაშლა</button>`:""}<button onclick="$('#dlg').close()">დახურვა</button></div>`;$("#dlg").showModal()}
+function ghSave(){const repo=$("#gr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,""),token=$("#gt").value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token)return toast("შეავსე ორივე ველი");localStorage.setItem("gh_cfg",JSON.stringify({repo,token}));$("#dlg").close();toast("შენახულია — ახლა დააჭირე 🚀 გამოქვეყნებას")}
+async function pub(){
+  let c=null;try{c=JSON.parse(localStorage.getItem("gh_cfg"))}catch(e){}
+  if(!c||!c.token)return ghSetup();
+  toast("ქვეყნდება...");
+  try{
+    const H={Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"},api=`https://api.github.com/repos/${c.repo}`;
+    const ri=await fetch(api,{headers:H});if(!ri.ok)throw new Error(ri.status===404||ri.status===401?"რეპოზიტორია ვერ მოიძებნა ან ტოკენი არასწორია":"შეცდომა "+ri.status);
+    const br=(await ri.json()).default_branch,u=api+"/contents/data.json";let sha;
+    const g=await fetch(u+"?ref="+br,{headers:H});if(g.ok)sha=(await g.json()).sha;
+    const r=await fetch(u,{method:"PUT",headers:H,body:JSON.stringify({message:"განრიგის განახლება",content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1)))),sha,branch:br})});
+    if(!r.ok)throw new Error((await r.json()).message||r.status);
+    remote=JSON.stringify(D);render();toast("✅ გამოქვეყნდა! 1-2 წუთში ყველას გამოუჩნდება");
+  }catch(e){alert("გამოქვეყნება ვერ მოხერხდა: "+e.message)}
+}
+function logout(){if(dirty()&&!confirm("გაქვს გამოუქვეყნებელი ცვლილებები — სხვებისთვის ისინი არ გამოჩნდება. მაინც გავიდე?\n(Cancel და შემდეგ დააჭირე 🚀 გამოქვეყნებას)"))return;pvm=0;admin=false;role="";tab="cal";sessionStorage.removeItem("adm");load()}
 function dj(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="data.json";a.click();toast("ატვირთე data.json GitHub-ზე")}
 function dl(){
   const wb=XLSX.utils.book_new(),by={};
@@ -290,5 +310,5 @@ function ul(inp){
   r.readAsArrayBuffer(f);
 }
 load();
-setInterval(()=>{if($("#dlg").open)return;const t=iso(new Date());if(!admin)load();else if(t!==lastDay)render();lastDay=t},60000);
+setInterval(()=>{if($("#dlg").open)return;const t=iso(new Date());if(!admin){if(!pvm)load()}else if(t!==lastDay)render();lastDay=t},60000);
 </script></body></html>
