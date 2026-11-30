@@ -617,9 +617,18 @@
     "icon": "📢",
     "style": "info",
     "anim": "none"
+   },
+   {
+    "id": "bmx3538nfzx4y",
+    "kind": "info",
+    "on": true,
+    "aud": "admin",
+    "title": "ინფორმაცია",
+    "text": ""
    }
   ],
   "layout": [
+   "bmx3538nfzx4y",
    "bmx33svwygyqv",
    "hero",
    "bmx2wkqxug6lt",
