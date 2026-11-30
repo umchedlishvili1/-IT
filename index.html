@@ -97,7 +97,7 @@ const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=sessionStorage.getItem("adm")||"",admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v10";
+let monthSet=0,pvm=0,visMode=false;const VER="v11";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];return o};
@@ -190,14 +190,14 @@ function editB(id){
   $("#dlg").showModal()}
 function render(){
   applySite();
-  const now=new Date(),T=admin?(tab==="users"&&role!=="owner"?"cal":tab):"cal";lastDay=iso(now);
+  const now=new Date(),T=admin?((tab==="users"||tab==="logs")&&role!=="owner"?"cal":tab):"cal";lastDay=iso(now);
   let h=`<header><div class="hl"><button class="wx" id="wxc" onclick="wxOpen()" title="ამინდი">${wxChip()}</button><h1>🗓 ${esc(D.site.title||"მორიგეობა")}</h1></div><div class="bar">`+
   (dirty()?`<span class="pill" style="cursor:pointer" onclick="pub()">● გამოუქვეყნებელი ცვლილებები — დააჭირე</span>`:"")+
-  `<button onclick="dl()">⬇ Excel</button><button onclick="print()">🖨</button>`+
+  `${admin?`<span class="note">👤 ${esc(me)}</span>`:""}<button onclick="dl()">⬇ Excel</button><button onclick="print()">🖨</button>`+
   (admin?`<button onclick="$('#xf').click()">⬆ Excel</button><input type="file" id="xf" hidden accept=".xlsx,.xls,.csv" onchange="ul(this)"><button onclick="pv(1)" title="ვიზიტორის ხედი">👁</button><button onclick="dj()" title="data.json ჩამოტვირთვა">💾</button><button onclick="ghSetup()" title="გამოქვეყნების პარამეტრები">⚙</button><button class="p" onclick="pub()">🚀 გამოქვეყნება</button><button onclick="logout()">გასვლა</button>`:(pvm?`<button class="p" onclick="pv(0)">← ადმინში დაბრუნება</button>`:`<button onclick="login()">🔐 ადმინი</button>`))+`</div></header>`;
-  if(admin)h+=`<div class="tabs">`+[["cal","📄 გვერდი"],["emp","👥 თანამშრომლები"],["site","🎨 გარეგნობა"],...(role==="owner"?[["users","🔑 ადმინები"]]:[])].map(([k,t])=>`<button class="${T===k?"p":""}" onclick="tab='${k}';render()">${t}</button>`).join("")+`</div>`;
+  if(admin)h+=`<div class="tabs">`+[["cal","📄 გვერდი"],["emp","👥 თანამშრომლები"],["site","🎨 გარეგნობა"],["acc","👤 ჩემი პაროლი"],...(role==="owner"?[["users","🔑 ადმინები"],["logs","📜 ლოგები"]]:[])].map(([k,t])=>`<button class="${T===k?"p":""}" onclick="tab='${k}';render()">${t}</button>`).join("")+`</div>`;
   if(T==="cal")h+=(admin?`<p class="note" style="margin:12px 0 0">ბანერის ან ინფო ბლოკის დასამატებლად დააჭირე „+“ ღილაკს სასურველ ადგილას. ↑ ↓ — გადაადგილება, ✎ — რედაქტირება, 👁 — დამალვა, 🗑 — წაშლა.</p>`:"")+pageHTML(now);
-  else h+=T==="emp"?empHTML():T==="site"?siteHTML():usersHTML();
+  else h+=T==="emp"?empHTML():T==="site"?siteHTML():T==="acc"?accHTML():T==="logs"?logsHTML():usersHTML();
   if(admin)h+=`<p class="note">ცვლილებები ინახება ამ ბრაუზერში და სხვებისთვის გამოჩნდება მხოლოდ „🚀 გამოქვეყნების“ შემდეგ. <a href="#" onclick="ghSetup();return false">⚙ გამოქვეყნების პარამეტრები</a>.${dirty()?` <a href="#" onclick="resetD();return false">დაბრუნება გამოქვეყნებულ ვერსიაზე</a>`:""}</p>`;
   h+=`<p class="note" style="text-align:center;margin-top:24px">${VER}</p>`;
   const a=$("#app");a.className="w"+(admin?" adm":"");a.innerHTML=h;a.style.zoom=(D.site.size||100)/100;
@@ -211,7 +211,7 @@ function siteHTML(){
   return`<div class="card"><h2>🎨 გარეგნობა</h2><div class="fm"><label>საიტის სათაური<input value="${esc(g("title"))}" onchange="ss('title',this.value)"></label><label>შრიფტი<select onchange="ss('font',this.value)">${[["sys","სტანდარტული"],["nsg","Noto Sans Georgian"],["nsrg","Noto Serif Georgian (სერიფიანი)"],["sylf","Sylfaen"],["mono","მონოსივრცული"]].map(([v,t])=>`<option value="${v}" ${(g("font")||"sys")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>ზომა<select onchange="ss('size',this.value)">${[["100","ნორმალური"],["90","მცირე"],["115","დიდი"],["130","ძალიან დიდი"]].map(([v,t])=>`<option value="${v}" ${(g("size")||"100")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>აქცენტის ფერი<input type="color" value="${g("accent")||"#0f766e"}" onchange="ss('accent',this.value)"></label></div><div class="bar" style="margin-top:10px"><button class="sm" onclick="ss('accent','')">ფერის დაბრუნება</button></div>${visHTML()}<p class="note">ბანერებს და ინფო ბლოკებს ამატებ ჩანართში „📄 გვერდი“.</p></div>`;
 }
 function usersHTML(){
-  return`<div class="card"><h2>🔑 ადმინისტრატორები</h2><table><tr><td><b>umchedlishvili</b></td><td class="note">მთავარი ადმინი</td><td style="width:50px"></td></tr>`+D.admins.map((a,i)=>`<tr><td><b>${esc(a.u)}</b></td><td class="note">ადმინი</td><td><button class="d sm" onclick="rmA(${i})">✕</button></td></tr>`).join("")+`</table><div class="fm" style="margin-top:12px"><label>იუზერი<input id="nu" autocomplete="off"></label><label>პაროლი<input id="np" autocomplete="off"></label></div><div class="bar" style="margin-top:10px"><button class="p" onclick="addA()">+ ადმინის დამატება</button></div><p class="note">ახალი ადმინი შესვლას შეძლებს მას შემდეგ, რაც data.json GitHub-ზე გამოქვეყნდება. ადმინს აქვს განრიგის, თანამშრომლებისა და საიტის რედაქტირების უფლება; ადმინების მართვა მხოლოდ შენ შეგიძლია. პაროლი ინახება დაშიფრული (ჰეშის სახით), მაგრამ data.json საჯაროა, ამიტომ გამოიყენე გრძელი პაროლი.</p></div>`;
+  return`<div class="card"><h2>🔑 ადმინისტრატორები</h2><table><tr><td><b>umchedlishvili</b></td><td class="note">მთავარი ადმინი</td><td style="width:90px"></td></tr>`+D.admins.map((a,i)=>`<tr><td><b>${esc(a.u)}</b></td><td class="note">ადმინი</td><td style="white-space:nowrap"><button class="sm" onclick="resetA(${i})" title="პაროლის შეცვლა">🔑</button> <button class="d sm" onclick="rmA(${i})">✕</button></td></tr>`).join("")+`</table><div class="fm" style="margin-top:12px"><label>იუზერი<input id="nu" autocomplete="off"></label><label>პაროლი<input id="np" autocomplete="off"></label></div><div class="bar" style="margin-top:10px"><button class="p" onclick="addA()">+ ადმინის დამატება</button></div><p class="note">ახალი ადმინი შესვლას შეძლებს მას შემდეგ, რაც data.json GitHub-ზე გამოქვეყნდება. ადმინს აქვს განრიგის, თანამშრომლებისა და საიტის რედაქტირების უფლება; ადმინების მართვა მხოლოდ შენ შეგიძლია; 🔑 ღილაკით შეგიძლია ადმინს ახალი პაროლი დაუყენო, თავად ადმინებს კი საკუთარი პაროლის შეცვლა შეუძლიათ ჩანართში „👤 ჩემი პაროლი“. ცვლილებები ძალაში შედის გამოქვეყნების შემდეგ. პაროლი ინახება დაშიფრული (ჰეშის სახით), მაგრამ data.json საჯაროა, ამიტომ გამოიყენე გრძელი პაროლი.</p></div>`;
 }
 async function hpw(u,p,s){let x=s+":"+u.toLowerCase()+":"+p;for(let i=0;i<3000;i++)x=await sha(x);return x}
 async function addA(){const u=$("#nu").value.trim(),pw=$("#np").value;
@@ -268,10 +268,15 @@ function login(){
   $("#dlg").innerHTML=`<h2>🔐 ადმინ პანელი</h2><p><input id="lu" placeholder="იუზერი" autocomplete="username"></p><p><input id="lp" type="password" placeholder="პაროლი" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></p><div class="bar"><button class="p" onclick="doLogin()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
   $("#dlg").showModal();$("#lu").focus();
 }
+async function ownerOk(pw){return D.owner&&D.owner.h?(await hpw(OWNER,pw,D.owner.salt))===D.owner.h:(await sha(OWNER+":"+pw))===HASH}
 async function doLogin(){
-  const u=$("#lu").value.trim(),pw=$("#lp").value;let r="";
-  try{if(await sha(u+":"+pw)===HASH)r="owner";else{const a=D.admins.find(x=>x.u.toLowerCase()===u.toLowerCase());if(a&&await hpw(a.u,pw,a.salt)===a.h)r="admin"}}catch(e){}
-  if(r){role=r;admin=true;sessionStorage.setItem("adm",r);$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი")
+  const u=$("#lu").value.trim(),pw=$("#lp").value;let r="",who="";
+  try{
+    if(D.owner&&D.owner.h){if(u.toLowerCase()===OWNER&&await hpw(OWNER,pw,D.owner.salt)===D.owner.h){r="owner";who=OWNER}}
+    else if(await sha(u+":"+pw)===HASH){r="owner";who=OWNER}
+    if(!r){const a=D.admins.find(x=>x.u.toLowerCase()===u.toLowerCase());if(a&&await hpw(a.u,pw,a.salt)===a.h){r="admin";who=a.u}}
+  }catch(e){}
+  if(r){role=r;me=who;admin=true;sessionStorage.setItem("adm",r);sessionStorage.setItem("adm_u",who);if(r==="owner")await unlockLogs(pw);$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი")
 }
 function pv(on){pvm=on;admin=!on&&!!role;render();scrollTo(0,0)}
 function ghSetup(){let c={};try{c=JSON.parse(localStorage.getItem("gh_cfg"))||{}}catch(e){}
@@ -286,17 +291,19 @@ async function pub(){
   try{
     const H={Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"},api=`https://api.github.com/repos/${c.repo}`;
     const ri=await fetch(api,{headers:H,cache:"no-store"});if(!ri.ok)throw new Error(ri.status===401?"ტოკენი არასწორია ან ვადაგასულია (401)":ri.status===404?"რეპოზიტორია „"+c.repo+"“ ვერ მოიძებნა, ან ტოკენს მასზე წვდომა არ აქვს (404)":"შეცდომა "+ri.status);
-    const br=(await ri.json()).default_branch,u=api+"/contents/data.json";const content=btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1))));let r,err="";
+    const br=(await ri.json()).default_branch,u=api+"/contents/data.json";const content=btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1))));let r,err="",lines=null;
     for(let t=0;t<4;t++){let sha;
-      const g=await fetch(u+"?ref="+br+"&_="+Date.now(),{headers:H,cache:"no-store"});if(g.ok)sha=(await g.json()).sha;
+      const g=await fetch(u+"?ref="+br+"&_="+Date.now(),{headers:H,cache:"no-store"});
+      if(g.ok){const gj=await g.json();sha=gj.sha;if(lines===null){try{lines=diffLines(norm(JSON.parse(decodeURIComponent(escape(atob(gj.content.replace(/\n/g,"")))))),D)}catch(e){lines=diffLines(JSON.parse(remote),D)}}}
       r=await fetch(u,{method:"PUT",headers:H,body:JSON.stringify({message:"განრიგის განახლება",content,sha,branch:br})});
       if(r.ok)break;const j=await r.json().catch(()=>({}));err=j.message||String(r.status);
       if(r.status!==409&&r.status!==422)break;await new Promise(x=>setTimeout(x,800*(t+1)))}
     if(!r.ok)throw new Error(err);
+    if(D.logKey&&lines&&lines.length){try{await pushLog(H,api,br,{u:me||"?",t:new Date().toISOString(),lines})}catch(e){console.error(e);toast("⚠ გამოქვეყნდა, მაგრამ ლოგი ვერ ჩაიწერა")}}
     remote=JSON.stringify(D);render();toast("✅ გამოქვეყნდა! 1-2 წუთში ყველას გამოუჩნდება");
   }catch(e){const au=/401|403|404|Bad credentials|not accessible/i.test(e.message);alert("გამოქვეყნება ვერ მოხერხდა:\n"+e.message+(au?"\n\nახლა გაიხსნება პარამეტრები — შეასწორე და ისევ სცადე.":"\n\nპარამეტრები ინახება — უბრალოდ ცოტა ხანში ისევ დააჭირე 🚀 გამოქვეყნებას."));if(au)ghSetup()}
 }
-function logout(){if(dirty()&&!confirm("გაქვს გამოუქვეყნებელი ცვლილებები — სხვებისთვის ისინი არ გამოჩნდება. მაინც გავიდე?\n(Cancel და შემდეგ დააჭირე 🚀 გამოქვეყნებას)"))return;pvm=0;admin=false;role="";tab="cal";sessionStorage.removeItem("adm");load()}
+function logout(){if(dirty()&&!confirm("გაქვს გამოუქვეყნებელი ცვლილებები — სხვებისთვის ისინი არ გამოჩნდება. მაინც გავიდე?\n(Cancel და შემდეგ დააჭირე 🚀 გამოქვეყნებას)"))return;pvm=0;admin=false;role="";me="";logPriv=null;LOGS=null;tab="cal";sessionStorage.removeItem("adm");sessionStorage.removeItem("adm_u");load()}
 function dj(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="data.json";a.click();toast("ატვირთე data.json GitHub-ზე")}
 function dl(){
   const wb=XLSX.utils.book_new(),by={};
@@ -338,6 +345,83 @@ function ul(inp){
   }catch(err){console.error(err);toast("ფაილის წაკითხვა ვერ მოხერხდა")}inp.value=""};
   r.readAsArrayBuffer(f);
 }
+
+/* ===== ადმინები: პაროლი, ლოგები ===== */
+const OWNER="umchedlishvili",sl=ms=>new Promise(x=>setTimeout(x,ms));
+let me=sessionStorage.getItem("adm_u")||(role==="owner"?OWNER:role?"admin":""),logPriv=null,LOGS=null,LOGERR="",logBusy=false,logUser="";
+const b64e=b=>{b=new Uint8Array(b);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)};
+const b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function pwKey(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function wrapB(bytes,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await pwKey(pw,salt);return{s:b64e(salt),i:b64e(iv),d:b64e(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,bytes))}}
+async function unwrapB(w,pw){const k=await pwKey(pw,b64d(w.s));return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(w.i)},k,b64d(w.d)))}
+async function logSetup(pw){const kp=await crypto.subtle.generateKey({name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["encrypt","decrypt"]);
+  return{pub:await crypto.subtle.exportKey("jwk",kp.publicKey),priv:await wrapB(new Uint8Array(await crypto.subtle.exportKey("pkcs8",kp.privateKey)),pw)}}
+async function unlockLogs(pw){if(!D.logKey)return false;try{const b=await unwrapB(D.logKey.priv,pw);logPriv=await crypto.subtle.importKey("pkcs8",b,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]);return true}catch(e){return false}}
+async function encLog(entry,pub){const pk=await crypto.subtle.importKey("jwk",pub,{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]),ak=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]),iv=crypto.getRandomValues(new Uint8Array(12));
+  const c=await crypto.subtle.encrypt({name:"AES-GCM",iv},ak,new TextEncoder().encode(JSON.stringify(entry))),rk=await crypto.subtle.encrypt({name:"RSA-OAEP"},pk,await crypto.subtle.exportKey("raw",ak));
+  return{k:b64e(rk),i:b64e(iv),c:b64e(c)}}
+async function decLog(e){const rk=await crypto.subtle.decrypt({name:"RSA-OAEP"},logPriv,b64d(e.k)),ak=await crypto.subtle.importKey("raw",rk,"AES-GCM",false,["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.i)},ak,b64d(e.c))))}
+async function pushLog(H,api,br,entry){
+  const ent=await encLog(entry,D.logKey.pub),lu=api+"/contents/logs.json";
+  for(let t=0;t<4;t++){let sha,arr=[];
+    const g=await fetch(lu+"?ref="+br+"&_="+Date.now(),{headers:H,cache:"no-store"});
+    if(g.ok){const j=await g.json();sha=j.sha;
+      if(j.content){arr=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))))}
+      else{const rr=await fetch(lu+"?ref="+br,{headers:{...H,Accept:"application/vnd.github.raw+json"},cache:"no-store"});arr=JSON.parse(await rr.text())}}
+    else if(g.status!==404)throw new Error("logs "+g.status);
+    arr.push(ent);
+    const r=await fetch(lu,{method:"PUT",headers:H,body:JSON.stringify({message:"ლოგი",content:btoa(unescape(encodeURIComponent(JSON.stringify(arr)))),sha,branch:br})});
+    if(r.ok)return;if(r.status!==409&&r.status!==422)throw new Error("logs "+r.status);await sl(800*(t+1))}
+  throw new Error("logs retry")}
+function diffLines(a,b){const L=[],fd=k=>{const d=new Date(k+"T12:00");return d.getDate()+" "+MN[d.getMonth()].slice(0,3)+" "+d.getFullYear()};
+  const en=(o,id)=>{const x=(o.employees||[]).find(e=>e.id===id);return x?(x.name||"(უსახელო)"):"?"},nm=(o,ids)=>(ids||[]).map(i=>en(o,i)).join(", ")||"—";
+  const ae=a.employees||[],be=b.employees||[];
+  be.forEach(e=>{const o=ae.find(x=>x.id===e.id);if(!o)L.push("➕ თანამშრომელი დაემატა: "+(e.name||"(უსახელო)"));else{if(o.name!==e.name)L.push("✏️ სახელი შეიცვალა: "+o.name+" → "+e.name);if((o.phone||"")!==(e.phone||""))L.push("📞 "+e.name+": ნომერი შეიცვალა ("+(o.phone||"—")+" → "+(e.phone||"—")+")")}});
+  ae.forEach(e=>{if(!be.find(x=>x.id===e.id))L.push("➖ თანამშრომელი წაიშალა: "+e.name)});
+  const sa=a.schedule||{},sb=b.schedule||{},ch=[...new Set([...Object.keys(sa),...Object.keys(sb)])].sort().filter(k=>JSON.stringify(sa[k]||[])!==JSON.stringify(sb[k]||[]));
+  ch.slice(0,40).forEach(k=>L.push("📅 "+fd(k)+": "+nm(a,sa[k])+" → "+nm(b,sb[k])));if(ch.length>40)L.push("📅 ... და კიდევ "+(ch.length-40)+" დღე შეიცვალა");
+  const A=a.site||{},B=b.site||{};
+  [["title","სათაური"],["font","შრიფტი"],["size","ზომა"],["accent","აქცენტის ფერი"]].forEach(([k,l])=>{if((A[k]||"")!==(B[k]||""))L.push("🎨 "+l+": "+(A[k]||"—")+" → "+(B[k]||"—"))});
+  const E={months:[],weeks:[]},va=A.vis||E,vb=B.vis||E;
+  if(JSON.stringify(va)!==JSON.stringify(vb)){const f=v=>(v.months.length||v.weeks.length)?[...v.months,...v.weeks.map(w=>"კვირა "+w)].join(", "):"ყველაფერი";L.push("👁 ხილვადობა: "+f(va)+" → "+f(vb))}
+  const ba=A.blocks||[],bb=B.blocks||[],bn=x=>x.name||x.title||x.id,ic=x=>x.kind==="banner"?"📢":"📌";
+  bb.forEach(x=>{const o=ba.find(y=>y.id===x.id);if(!o)L.push(ic(x)+" ბლოკი დაემატა: "+bn(x));else if(JSON.stringify(o)!==JSON.stringify(x))L.push(ic(x)+" ბლოკი შეიცვალა: "+bn(x))});
+  ba.forEach(x=>{if(!bb.find(y=>y.id===x.id))L.push(ic(x)+" ბლოკი წაიშალა: "+bn(x))});
+  if(ba.length===bb.length&&JSON.stringify(A.layout)!==JSON.stringify(B.layout))L.push("🔀 ბლოკების თანმიმდევრობა შეიცვალა");
+  const aa=a.admins||[],ab=b.admins||[];
+  ab.forEach(x=>{const o=aa.find(y=>y.u===x.u);if(!o)L.push("🔑 ადმინი დაემატა: "+x.u);else if(o.h!==x.h)L.push("🔒 პაროლი შეიცვალა: "+x.u)});
+  aa.forEach(x=>{if(!ab.find(y=>y.u===x.u))L.push("🔑 ადმინი წაიშალა: "+x.u)});
+  if(JSON.stringify(a.owner||null)!==JSON.stringify(b.owner||null))L.push("🔒 პაროლი შეიცვალა: "+OWNER+" (მთავარი ადმინი)");
+  if(!a.logKey&&b.logKey)L.push("📜 ლოგირება ჩაირთო");
+  return L}
+function accHTML(){return`<div class="card"><h2>👤 ჩემი პაროლი <span class="note">${esc(me)}</span></h2><div class="fm1"><label>მიმდინარე პაროლი<input type="password" id="pw0" autocomplete="current-password"></label><label>ახალი პაროლი (მინ. 6 სიმბოლო)<input type="password" id="pw1" autocomplete="new-password"></label><label>გაიმეორე ახალი პაროლი<input type="password" id="pw2" autocomplete="new-password"></label></div><div class="bar" style="margin-top:12px"><button class="p" onclick="chPw()">პაროლის შეცვლა</button></div><p class="note">ახალი პაროლი ძალაში შედის „🚀 გამოქვეყნების“ შემდეგ; მანამდე ძველით შეხვალ. გამოიყენე გრძელი პაროლი, რადგან data.json საჯაროა.</p></div>`}
+async function chPw(){const o=$("#pw0").value,n=$("#pw1").value,n2=$("#pw2").value;
+  if(n.length<6)return toast("პაროლი მინ. 6 სიმბოლო");if(n!==n2)return toast("ახალი პაროლები არ ემთხვევა");
+  try{
+    if(role==="owner"){if(!await ownerOk(o))return toast("მიმდინარე პაროლი არასწორია");
+      if(D.logKey){try{D.logKey.priv=await wrapB(await unwrapB(D.logKey.priv,o),n)}catch(e){return toast("ლოგების გასაღების განახლება ვერ მოხერხდა")}}
+      const salt=uid();D.owner={salt,h:await hpw(OWNER,n,salt)};
+    }else{const a=D.admins.find(x=>x.u===me);if(!a||await hpw(a.u,o,a.salt)!==a.h)return toast("მიმდინარე პაროლი არასწორია");a.salt=uid();a.h=await hpw(a.u,n,a.salt)}
+    save();render();toast("პაროლი შეიცვალა — გამოაქვეყნე, რომ ძალაში შევიდეს")
+  }catch(e){toast("შეცდომა: "+e.message)}}
+function resetA(i){$("#dlg").innerHTML=`<h2>🔑 ახალი პაროლი: ${esc(D.admins[i].u)}</h2><div class="fm1"><label>ახალი პაროლი (მინ. 6 სიმბოლო)<input id="rp" autocomplete="off"></label></div><div class="bar" style="margin-top:12px"><button class="p" onclick="okReset(${i})">შენახვა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;$("#dlg").showModal()}
+async function okReset(i){const pw=$("#rp").value;if(pw.length<6)return toast("მინ. 6 სიმბოლო");const a=D.admins[i];a.salt=uid();a.h=await hpw(a.u,pw,a.salt);save();$("#dlg").close();render();toast("პაროლი შეიცვალა — გამოაქვეყნე, რომ ძალაში შევიდეს")}
+function logOn(){$("#dlg").innerHTML=`<h2>📜 ლოგირების ჩართვა</h2><p class="note">ლოგები დაიშიფრება შენი პაროლით და მათი წაკითხვა მხოლოდ შენ შეგეძლება. დაადასტურე შენი პაროლი.</p><div class="fm1"><label>შენი პაროლი<input type="password" id="lgp2" onkeydown="if(event.key==='Enter')logGo()"></label></div><div class="bar" style="margin-top:12px"><button class="p" onclick="logGo()">ჩართვა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;$("#dlg").showModal()}
+async function logGo(){const pw=$("#lgp2").value;if(!await ownerOk(pw))return toast("პაროლი არასწორია");
+  try{D.logKey=await logSetup(pw);await unlockLogs(pw);save();$("#dlg").close();render();toast("📜 მზადაა — დააჭირე 🚀 გამოქვეყნებას, რომ ლოგირება ამოქმედდეს")}catch(e){toast("ვერ მოხერხდა (საჭიროა HTTPS და თანამედროვე ბრაუზერი)")}}
+async function logOpen(){const pw=$("#lgp").value;if(!await ownerOk(pw))return toast("პაროლი არასწორია");if(!await unlockLogs(pw))return toast("ლოგების გახსნა ვერ მოხერხდა");LOGS=null;render()}
+async function logsLoad(){if(logBusy)return;logBusy=true;LOGERR="";let out=[];
+  try{const r=await fetch("logs.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const arr=await r.json();for(const e of arr){try{out.push(await decLog(e))}catch(x){}}}else if(r.status!==404)LOGERR="logs.json ვერ ჩაიტვირთა ("+r.status+")"}
+  catch(e){LOGERR="ლოგების ჩატვირთვა ვერ მოხერხდა"}
+  out.sort((a,b)=>String(b.t).localeCompare(String(a.t)));LOGS=out;logBusy=false;if(tab==="logs"&&admin)render()}
+function logsHTML(){const H=`<div class="card"><h2>📜 ლოგები</h2>`;
+  if(!D.logKey)return H+`<p class="note">ლოგირება ჯერ არ არის ჩართული. ჩართვის შემდეგ ყოველი გამოქვეყნებისას ჩაიწერება, ვინ რა შეცვალა (განრიგი, თანამშრომლები, ბანერები, პარამეტრები, ადმინები, პაროლის შეცვლა). ლოგები დაშიფრულია და მხოლოდ შენ შეგიძლია წაიკითხო.</p><div class="bar"><button class="p" onclick="logOn()">📜 ლოგირების ჩართვა</button></div></div>`;
+  if(!logPriv)return H+`<p class="note">ლოგების გასახსნელად შეიყვანე შენი პაროლი.</p><div class="bar"><input type="password" id="lgp" placeholder="პაროლი" style="flex:1;min-width:160px" onkeydown="if(event.key==='Enter')logOpen()"><button class="p" onclick="logOpen()">გახსნა</button></div></div>`;
+  if(LOGS===null){logsLoad();return H+`<p class="note">იტვირთება...</p></div>`}
+  const us=[...new Set(LOGS.map(e=>e.u))],L=LOGS.filter(e=>!logUser||e.u===logUser);
+  return H+`<div class="bar"><select onchange="logUser=this.value;render()" style="width:auto"><option value="">ყველა ადმინი</option>${us.map(u=>`<option ${logUser===u?"selected":""}>${esc(u)}</option>`).join("")}</select><button class="sm" onclick="LOGS=null;render()">🔄 განახლება</button><span class="note">${L.length} ჩანაწერი</span></div>${LOGERR?`<p class="note" style="color:#dc2626">${esc(LOGERR)}</p>`:""}${!D.logKey||!remote.includes('"logKey"')?`<p class="note">ლოგირება ამოქმედდება „🚀 გამოქვეყნების“ შემდეგ.</p>`:""}</div>`+
+  (L.length?L.map(e=>`<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>👤 ${esc(e.u)}</b><span class="note">${esc(new Date(e.t).toLocaleString("ka-GE"))}</span></div><ul style="margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.6">${e.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join(""):`<div class="card"><p class="note">ჩანაწერები ჯერ არ არის.</p></div>`)}
 
 /* ===== ამინდი (Open-Meteo) ===== */
 const WCODE={0:["☀️","მოწმენდილი"],1:["🌤","ძირითადად მოწმენდილი"],2:["⛅","ნაწილობრივ მოღრუბლული"],3:["☁️","მოღრუბლული"],45:["🌫","ნისლი"],48:["🌫","ჭირხლიანი ნისლი"],51:["🌦","სუსტი ჟინჟღლა"],53:["🌦","ჟინჟღლა"],55:["🌧","ძლიერი ჟინჟღლა"],56:["🌧","გამყინავი ჟინჟღლა"],57:["🌧","გამყინავი ჟინჟღლა"],61:["🌧","სუსტი წვიმა"],63:["🌧","წვიმა"],65:["🌧","ძლიერი წვიმა"],66:["🌧","გამყინავი წვიმა"],67:["🌧","ძლიერი გამყინავი წვიმა"],71:["🌨","სუსტი თოვლი"],73:["🌨","თოვლი"],75:["❄️","ძლიერი თოვლი"],77:["🌨","თოვლის მარცვლები"],80:["🌦","მცირე კონვექციური წვიმა"],81:["🌧","კონვექციური წვიმა"],82:["⛈","ძლიერი კონვექციური წვიმა"],85:["🌨","თოვლის ჩამოვლა"],86:["❄️","ძლიერი თოვლის ჩამოვლა"],95:["⛈","ჭექა-ქუხილი"],96:["⛈","ჭექა-ქუხილი სეტყვით"],99:["⛈","ძლიერი სეტყვა"]};
