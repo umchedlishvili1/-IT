@@ -603,7 +603,7 @@
     "icon": "📢",
     "style": "warn",
     "anim": "glow",
-    "aud": "admin",
+    "aud": "all",
     "name": "მნიშვნელოვანია",
     "details": "საიტი არ გაუზიაროთ არავის !!"
    }
