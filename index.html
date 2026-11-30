@@ -107,7 +107,9 @@ function fmtPh(p){const d=String(p||"").replace(/\D/g,"").slice(-9);return d.len
 function toast(m){const t=$("#ts");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
 const save=()=>{try{localStorage.setItem("duty_draft",JSON.stringify(D))}catch(e){}};
 const dirty=()=>admin&&JSON.stringify(D)!==remote;
-const onDuty=d=>(D.schedule[iso(d)]||[]).map(emp).filter(Boolean);
+const vMonth=()=>(D.site&&D.site.visibleMonth)||"",locked=()=>!admin&&!!vMonth(),okD=d=>!locked()||iso(d).slice(0,7)===vMonth();
+const onDuty=d=>okD(d)?(D.schedule[iso(d)]||[]).map(emp).filter(Boolean):[];
+function setVM(v){D.site.visibleMonth=v;save();render();toast(v?"👁 ვიზიტორებს ჩანს მხოლოდ "+MN[+v.slice(5)-1]+" "+v.slice(0,4)+" (გამოქვეყნების შემდეგ)":"ვიზიტორებს ჩანს ყველა თვე (გამოქვეყნების შემდეგ)")}
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const wdi=d=>(d.getDay()+6)%7;
 async function load(force){
@@ -136,11 +138,13 @@ function who(id){const e=emp(id);if(!e)return;const ph=intl(e.phone),st="justify
   $("#dlg").innerHTML=`<div style="text-align:center">${av(e,"lg")}<h2 style="justify-content:center;margin:12px 0 2px;font-size:20px">${esc(e.name)}</h2><div class="note" style="font-size:15px">${esc(fmtPh(e.phone))||"ნომერი არ არის"}</div></div>`+(ph?`<div style="display:grid;gap:8px;margin-top:16px"><a class="btn g" style="${st}" href="tel:+${ph}">📞 დარეკვა</a><a class="btn v" style="${st}" href="viber://chat?number=%2B${ph}">💬 Viber-ზე გადასვლა</a></div>`:"")+`<div class="bar" style="margin-top:12px;justify-content:center"><button onclick="$('#dlg').close()">დახურვა</button></div>`;
   $("#dlg").showModal()}
 function heroHTML(now){
+  if(!okD(now))return"";
   const td=onDuty(now),tm=onDuty(addDays(now,1));
   let h=`<section class="hero"><div class="lb"><i class="live"></i>დღეს მორიგეა · ${now.getDate()} ${MN[now.getMonth()]}, ${WF[wdi(now)]}</div>`;
   h+=td.length?td.map(e=>`<div class="duty">${av(e,"lg")}<div class="in"><div class="nm lk" onclick="who('${e.id}')">${esc(e.name)}</div><div class="ph">${esc(fmtPh(e.phone))}</div></div><div class="bar">${btns(e)}</div></div>`).join(""):`<div class="duty"><div class="nm">მორიგე არ არის მითითებული</div></div>`;
   return h+`<div class="nx">ხვალ: <b>${tm.length?tm.map(e=>`<span class="lk" onclick="who('${e.id}')">${esc(e.name)}</span>`).join(", "):"—"}</b></div></section>`}
 function upHTML(now){
+  if(![1,2,3,4,5,6,7].some(i=>okD(addDays(now,i))))return"";
   return`<div class="card"><h2>მომდევნო 7 დღე</h2><div class="up">`+[1,2,3,4,5,6,7].map(i=>{const d=addDays(now,i),l=onDuty(d);return`<div class="u"><b>${WD[wdi(d)]} · ${d.getDate()} ${MN[d.getMonth()].slice(0,3)}</b><span>${l.length?l.map(e=>`<span class="lk" onclick="who('${e.id}')">${esc(shortN(e.name))}</span>`).join("<br>"):"—"}</span></div>`}).join("")+`</div></div>`}
 const SEC={hero:["🟢 დღევანდელი მორიგე",heroHTML],up:["📆 მომდევნო 7 დღე",upHTML],cal:["🗓 კალენდარი",()=>calHTML()]};
 function pageHTML(now){
@@ -183,9 +187,13 @@ function render(){
   const a=$("#app");a.className="w"+(admin?" adm":"");a.innerHTML=h;a.style.zoom=(D.site.size||100)/100;
 }
 function ss(p,v){const a=p.split(".");let o=D.site;while(a.length>1){const k=a.shift();o=o[k]=o[k]||{}}o[a[0]]=v;save();render();toast("შენახულია")}
+function vmOpts(){const set=new Set(Object.keys(D.schedule).map(k=>k.slice(0,7))),t=new Date();
+  for(let i=0;i<12;i++){const d=new Date(t.getFullYear(),t.getMonth()+i,1);set.add(iso(d).slice(0,7))}
+  if(vMonth())set.add(vMonth());
+  return`<option value="">ყველა თვე (შეზღუდვის გარეშე)</option>`+[...set].sort().map(k=>`<option value="${k}" ${vMonth()===k?"selected":""}>${MN[+k.slice(5)-1]} ${k.slice(0,4)}</option>`).join("")}
 function siteHTML(){
   const g=k=>D.site[k]??"";
-  return`<div class="card"><h2>🎨 გარეგნობა</h2><div class="fm"><label>საიტის სათაური<input value="${esc(g("title"))}" onchange="ss('title',this.value)"></label><label>შრიფტი<select onchange="ss('font',this.value)">${[["sys","სტანდარტული"],["nsg","Noto Sans Georgian"],["nsrg","Noto Serif Georgian (სერიფიანი)"],["sylf","Sylfaen"],["mono","მონოსივრცული"]].map(([v,t])=>`<option value="${v}" ${(g("font")||"sys")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>ზომა<select onchange="ss('size',this.value)">${[["100","ნორმალური"],["90","მცირე"],["115","დიდი"],["130","ძალიან დიდი"]].map(([v,t])=>`<option value="${v}" ${(g("size")||"100")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>აქცენტის ფერი<input type="color" value="${g("accent")||"#0f766e"}" onchange="ss('accent',this.value)"></label></div><div class="bar" style="margin-top:10px"><button class="sm" onclick="ss('accent','')">ფერის დაბრუნება</button></div><p class="note">ბანერებს და ინფო ბლოკებს ამატებ ჩანართში „📄 გვერდი“.</p></div>`;
+  return`<div class="card"><h2>🎨 გარეგნობა</h2><div class="fm"><label>საიტის სათაური<input value="${esc(g("title"))}" onchange="ss('title',this.value)"></label><label>შრიფტი<select onchange="ss('font',this.value)">${[["sys","სტანდარტული"],["nsg","Noto Sans Georgian"],["nsrg","Noto Serif Georgian (სერიფიანი)"],["sylf","Sylfaen"],["mono","მონოსივრცული"]].map(([v,t])=>`<option value="${v}" ${(g("font")||"sys")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>ზომა<select onchange="ss('size',this.value)">${[["100","ნორმალური"],["90","მცირე"],["115","დიდი"],["130","ძალიან დიდი"]].map(([v,t])=>`<option value="${v}" ${(g("size")||"100")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>აქცენტის ფერი<input type="color" value="${g("accent")||"#0f766e"}" onchange="ss('accent',this.value)"></label></div><div class="bar" style="margin-top:10px"><button class="sm" onclick="ss('accent','')">ფერის დაბრუნება</button></div><h2 style="margin-top:18px">👁 ვიზიტორებისთვის ხილული თვე</h2><label class="fm1" style="font-size:12.5px;color:var(--mu)">რომელი თვის განრიგი ჩანდეს საიტზე (ადმინს ყოველთვის ყველა თვე უჩანს)<select onchange="setVM(this.value)">${vmOpts()}</select></label><p class="note">არჩეულ თვეში ვიზიტორს კალენდარი გადართვის გარეშე უჩანს, სხვა თვეები, „დღევანდელი მორიგე“ და „მომდევნო 7 დღე“ (თუ თარიღი სხვა თვეშია) იმალება; Excel-ის გადმოწერაც მხოლოდ ამ თვეს შეიცავს. ძალაში შედის „🚀 გამოქვეყნების“ შემდეგ. შენიშვნა: data.json საჯაროა, ამიტომ ეს ფარავს ინტერფეისს და არა თვით ფაილს.</p><p class="note">ბანერებს და ინფო ბლოკებს ამატებ ჩანართში „📄 გვერდი“.</p></div>`;
 }
 function usersHTML(){
   return`<div class="card"><h2>🔑 ადმინისტრატორები</h2><table><tr><td><b>umchedlishvili</b></td><td class="note">მთავარი ადმინი</td><td style="width:50px"></td></tr>`+D.admins.map((a,i)=>`<tr><td><b>${esc(a.u)}</b></td><td class="note">ადმინი</td><td><button class="d sm" onclick="rmA(${i})">✕</button></td></tr>`).join("")+`</table><div class="fm" style="margin-top:12px"><label>იუზერი<input id="nu" autocomplete="off"></label><label>პაროლი<input id="np" autocomplete="off"></label></div><div class="bar" style="margin-top:10px"><button class="p" onclick="addA()">+ ადმინის დამატება</button></div><p class="note">ახალი ადმინი შესვლას შეძლებს მას შემდეგ, რაც data.json GitHub-ზე გამოქვეყნდება. ადმინს აქვს განრიგის, თანამშრომლებისა და საიტის რედაქტირების უფლება; ადმინების მართვა მხოლოდ შენ შეგიძლია. პაროლი ინახება დაშიფრული (ჰეშის სახით), მაგრამ data.json საჯაროა, ამიტომ გამოიყენე გრძელი პაროლი.</p></div>`;
@@ -198,9 +206,9 @@ async function addA(){const u=$("#nu").value.trim(),pw=$("#np").value;
 function rmA(i){if(!confirm("წავშალო ადმინი "+D.admins[i].u+"?"))return;D.admins.splice(i,1);save();render();toast("წაიშალა")}
 function monthCount(id){const p=cur.getFullYear()+"-"+pad(cur.getMonth()+1);return Object.entries(D.schedule).filter(([k,v])=>k.startsWith(p)&&v.includes(id)).length}
 function calHTML(){
-  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),off=wdi(new Date(y,m,1)),ti=iso(new Date());
-  let h=`<div class="card"><h2><button class="sm" onclick="mv(-1)">◀</button><span>${MN[m]} ${y}</span><span class="bar"><button class="sm" onclick="mv(0)">დღეს</button><button class="sm" onclick="mv(1)">▶</button></span></h2>`;
-  if(admin)h+=`<div class="bar" style="margin-bottom:12px"><button class="${swapMode?"p":""}" onclick="swapMode=!swapMode;swap=null;render()">🔄 გადანაცვლება${swapMode?(swap?" — აირჩიე მეორე დღე":" — აირჩიე პირველი დღე"):""}</button><span class="note">დღის უჯრაზე დაჭერა — მორიგის არჩევა · სახელზე — დარეკვა/Viber</span></div>`;
+  const lk=locked(),bd=lk?new Date(+vMonth().slice(0,4),+vMonth().slice(5,7)-1,1):cur,y=bd.getFullYear(),m=bd.getMonth(),ym=y+"-"+pad(m+1),n=new Date(y,m+1,0).getDate(),off=wdi(new Date(y,m,1)),ti=iso(new Date());
+  let h=`<div class="card"><h2>${lk?"":`<button class="sm" onclick="mv(-1)">◀</button>`}<span>${MN[m]} ${y}</span>${lk?"":`<span class="bar"><button class="sm" onclick="mv(0)">დღეს</button><button class="sm" onclick="mv(1)">▶</button></span>`}</h2>`;
+  if(admin)h+=`<div class="bar" style="margin-bottom:12px"><button class="${swapMode?"p":""}" onclick="swapMode=!swapMode;swap=null;render()">🔄 გადანაცვლება${swapMode?(swap?" — აირჩიე მეორე დღე":" — აირჩიე პირველი დღე"):""}</button><button class="${vMonth()===ym?"g":""}" onclick="setVM('${vMonth()===ym?"":ym}')">${vMonth()===ym?"✅ ვიზიტორებს ჩანს მხოლოდ ეს თვე · გამორთვა":"👁 ვიზიტორებს აჩვენე მხოლოდ ეს თვე"}</button>${vMonth()&&vMonth()!==ym?`<span class="pill">ვიზიტორებს ჩანს: ${MN[+vMonth().slice(5)-1]} ${vMonth().slice(0,4)}</span>`:""}<span class="note">დღის უჯრაზე დაჭერა — მორიგის არჩევა · სახელზე — დარეკვა/Viber</span></div>`;
   h+=`<div class="cal">`+WD.map(w=>`<div class="h">${w}</div>`).join("")+`<div class="day o"></div>`.repeat(off);
   for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),l=(D.schedule[k]||[]).map(emp).filter(Boolean),c=(off+d-1)%7;
     h+=`<div class="day${c>4?" we":""}${k===ti?" t":""}${swap===k?" sel":""}" ${admin?`onclick="pick('${k}')"`:""}><b>${d}</b>${l.map(e=>`<span class="chip" style="--h:${hue(e.id)}" title="${esc(e.name)}" onclick="if(!swapMode){event.stopPropagation();who('${e.id}')}">${esc(shortN(e.name))}</span>`).join("")}</div>`}
@@ -271,7 +279,7 @@ function logout(){if(dirty()&&!confirm("გაქვს გამოუქვე
 function dj(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="data.json";a.click();toast("ატვირთე data.json GitHub-ზე")}
 function dl(){
   const wb=XLSX.utils.book_new(),by={};
-  Object.keys(D.schedule).sort().forEach(k=>(by[k.slice(0,7)]=by[k.slice(0,7)]||[]).push(k));
+  Object.keys(D.schedule).sort().filter(k=>!locked()||k.slice(0,7)===vMonth()).forEach(k=>(by[k.slice(0,7)]=by[k.slice(0,7)]||[]).push(k));
   Object.keys(by).forEach(ym=>{const[y,m]=ym.split("-").map(Number),t=MN[m-1]+" "+y,n=new Date(y,m,0).getDate(),rows=[["მორიგეობა - "+t]];
     for(let d=1;d<=n;d++){const k=ym+"-"+pad(d);rows.push([WF[wdi(new Date(y,m-1,d))],pad(d)+"."+pad(m)+"."+y,(D.schedule[k]||[]).map(emp).filter(Boolean).map(e=>e.name).join(" / ")])}
     const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:14},{wch:12},{wch:36}];XLSX.utils.book_append_sheet(wb,ws,t)});
