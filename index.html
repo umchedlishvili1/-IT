@@ -82,7 +82,13 @@ input[type=color]{width:100%;height:42px;padding:2px;border:1px solid var(--bd);
 .fl .bn,.fl .card{margin:0;box-shadow:0 10px 30px #0006}.fl.bb .bn{border-radius:0}
 .fl .x{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;padding:0;justify-content:center}.fl.bb .x{top:50%;right:10px;transform:translateY(-50%)}
 .fm1{display:grid;gap:10px}.fm1 label{display:grid;gap:4px;font-size:12.5px;color:var(--mu)}dialog{max-height:88vh;overflow:auto}
-.bn.clk{cursor:pointer}.bn .mo{white-space:nowrap;font-size:12px;opacity:.95;border:1px solid #fff9;border-radius:99px;padding:2px 10px}.adm .slot.lo{border-left-color:#f59e0b}.bx{text-align:center;min-width:0}.bx .bd{font-weight:500;font-size:14px;opacity:.96;margin-top:3px;line-height:1.5}.bn a{color:#fff;text-decoration:underline}</style></head><body><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
+.bn.clk{cursor:pointer}.bn .mo{white-space:nowrap;font-size:12px;opacity:.95;border:1px solid #fff9;border-radius:99px;padding:2px 10px}.adm .slot.lo{border-left-color:#f59e0b}.bx{text-align:center;min-width:0}.bx .bd{font-weight:500;font-size:14px;opacity:.96;margin-top:3px;line-height:1.5}.bn a{color:#fff;text-decoration:underline}
+.hl{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}.wx{padding:6px 11px;gap:7px;border-radius:12px;white-space:nowrap}.wxi{font-size:20px;line-height:1}.wx b{font-size:16px}.wxn{font-size:12px;color:var(--mu);max-width:96px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.hs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.hi{flex:none;min-width:54px;text-align:center;border:1px solid var(--bd);border-radius:12px;padding:8px 4px;background:var(--bg);display:grid;gap:2px;font-size:13px}.hi small{color:var(--mu);font-size:11px;min-height:14px}
+.dr{display:grid;grid-template-columns:1.5fr auto 54px 76px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}.dr small{color:var(--mu)}
+.wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.wg>div{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;font-size:12.5px;color:var(--mu)}.wg b{display:block;color:var(--tx);font-size:15px}
+.wr button{width:100%;justify-content:flex-start;margin-top:4px;text-align:left}.qc{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+</style></head><body><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
 <script>
 const DEFAULT={"employees":[{"id":"e1","name":"შალვა გაგნიძე","phone":"551770200"},{"id":"e2","name":"გუგა ბალანჩივაძე","phone":"577978792"},{"id":"e3","name":"აკო ყალიჩავა","phone":"551688899"},{"id":"e4","name":"გიორგი ბოჭორიშვილი","phone":"591927831"},{"id":"e5","name":"გიორგი ლომიძე","phone":"555558222"},{"id":"e6","name":"ზაზა დემეტრაშვილი","phone":"591111887"},{"id":"e7","name":"ალექსანდრე ტუხაშვილი","phone":"595391916"},{"id":"e8","name":"ვასო გოგალაძე","phone":"557949827"},{"id":"e9","name":"გიორგი ტარყაშვილი","phone":""}],"schedule":{"2026-12-01":["e8"],"2026-12-02":["e3"],"2026-12-03":["e4"],"2026-12-04":["e5"],"2026-12-05":["e2"],"2026-12-06":["e7"],"2026-12-07":["e9"],"2026-12-08":["e3"],"2026-12-09":["e6"],"2026-12-10":["e8"],"2026-12-11":["e1"],"2026-12-12":["e4"],"2026-12-13":["e5"],"2026-12-14":["e2"],"2026-12-15":["e7"],"2026-12-16":["e9"],"2026-12-17":["e1"],"2026-12-18":["e6"],"2026-12-19":["e8"],"2026-12-20":["e1"],"2026-12-21":["e4"],"2026-12-22":["e5"],"2026-12-23":["e2"],"2026-12-24":["e7"],"2026-12-25":["e9"],"2026-12-26":["e3"],"2026-12-27":["e6"],"2026-12-28":["e8"],"2026-12-29":["e1"],"2026-12-30":["e4"],"2026-12-31":["e9"],"2027-01-01":["e9"],"2027-01-02":["e8"],"2027-01-03":["e3"],"2027-01-04":["e7"],"2027-01-05":["e6"],"2027-01-06":["e8"],"2027-01-07":["e1"],"2027-01-08":["e4"],"2027-01-09":["e5"],"2027-01-10":["e2"],"2027-01-11":["e7"],"2027-01-12":["e9"],"2027-01-13":["e3"],"2027-01-14":["e6"],"2027-01-15":["e8"],"2027-01-16":["e1"],"2027-01-17":["e4"],"2027-01-18":["e5"],"2027-01-19":["e6"],"2027-01-20":["e7"],"2027-01-21":["e9"],"2027-01-22":["e3"],"2027-01-23":["e6"],"2027-01-24":["e8"],"2027-01-25":["e1"],"2027-01-26":["e4"],"2027-01-27":["e5"],"2027-01-28":["e2"],"2027-01-29":["e7"],"2027-01-30":["e9"],"2027-01-31":["e3"],"2027-02-01":["e6"],"2027-02-02":["e8"],"2027-02-03":["e1"],"2027-02-04":["e4"],"2027-02-05":["e5"],"2027-02-06":["e2"],"2027-02-07":["e7"],"2027-02-08":["e9"],"2027-02-09":["e3"],"2027-02-10":["e6"],"2027-02-11":["e8"],"2027-02-12":["e1"],"2027-02-13":["e4"],"2027-02-14":["e5"],"2027-02-15":["e2"],"2027-02-16":["e7"],"2027-02-17":["e9"],"2027-02-18":["e3"],"2027-02-19":["e6"],"2027-02-20":["e8"],"2027-02-21":["e1"],"2027-02-22":["e4"],"2027-02-23":["e5"],"2027-02-24":["e2"],"2027-02-25":["e7"],"2027-02-26":["e9"],"2027-02-27":["e3"],"2027-02-28":["e6"],"2027-03-01":["e8"],"2027-03-02":["e1"],"2027-03-03":["e4"],"2027-03-04":["e5"],"2027-03-05":["e2"],"2027-03-06":["e7"],"2027-03-07":["e9"],"2027-03-08":["e3"],"2027-03-09":["e6"],"2027-03-10":["e8"],"2027-03-11":["e1"],"2027-03-12":["e4"],"2027-03-13":["e5"],"2027-03-14":["e2"],"2027-03-15":["e7"],"2027-03-16":["e9"],"2027-03-17":["e3"],"2027-03-18":["e6"],"2027-03-19":["e8"],"2027-03-20":["e1"],"2027-03-21":["e4"],"2027-03-22":["e5"],"2027-03-23":["e2"],"2027-03-24":["e7"],"2027-03-25":["e9"],"2027-03-26":["e3"],"2027-03-27":["e6"],"2027-03-28":["e8"],"2027-03-29":["e1"],"2027-03-30":["e4"],"2027-03-31":["e5"],"2027-04-01":["e2"],"2027-04-02":["e7"],"2027-04-03":["e9"],"2027-04-04":["e3"],"2027-04-05":["e6"],"2027-04-06":["e8"],"2027-04-07":["e1"],"2027-04-08":["e4"],"2027-04-09":["e5"],"2027-04-10":["e2"],"2027-04-11":["e7"],"2027-04-12":["e9"],"2027-04-13":["e3"],"2027-04-14":["e6"],"2027-04-15":["e8"],"2027-04-16":["e1"],"2027-04-17":["e4"],"2027-04-18":["e5"],"2027-04-19":["e2"],"2027-04-20":["e7"],"2027-04-21":["e9"],"2027-04-22":["e3"],"2027-04-23":["e6"],"2027-04-24":["e8"],"2027-04-25":["e1"],"2027-04-26":["e4"],"2027-04-27":["e5"],"2027-04-28":["e2"],"2027-04-29":["e7"],"2027-04-30":["e9"],"2027-06-01":["e4"],"2027-06-02":["e5"],"2027-06-03":["e2"],"2027-06-04":["e7"],"2027-06-05":["e9"],"2027-06-06":["e3"],"2027-06-07":["e6"],"2027-06-08":["e8"],"2027-06-09":["e1"],"2027-06-10":["e4"],"2027-06-11":["e5"],"2027-06-12":["e2"],"2027-06-13":["e7"],"2027-06-14":["e9"],"2027-06-15":["e3"],"2027-06-16":["e6"],"2027-06-17":["e8"],"2027-06-18":["e1"],"2027-06-19":["e4"],"2027-06-20":["e5"],"2027-06-21":["e2"],"2027-06-22":["e7"],"2027-06-23":["e9"],"2027-06-24":["e3"],"2027-06-25":["e6"],"2027-06-26":["e8"],"2027-06-27":["e1"],"2027-06-28":["e4"],"2027-06-29":["e5"],"2027-06-30":["e2"]}};
 const HASH="e5ca42feb9c4fb1db7180246bd2557befccb85890877ff64f33d194d275740e0";
@@ -91,7 +97,7 @@ const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=sessionStorage.getItem("adm")||"",admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v9";
+let monthSet=0,pvm=0,visMode=false;const VER="v10";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];return o};
@@ -185,7 +191,7 @@ function editB(id){
 function render(){
   applySite();
   const now=new Date(),T=admin?(tab==="users"&&role!=="owner"?"cal":tab):"cal";lastDay=iso(now);
-  let h=`<header><h1>🗓 ${esc(D.site.title||"მორიგეობა")}</h1><div class="bar">`+
+  let h=`<header><div class="hl"><button class="wx" id="wxc" onclick="wxOpen()" title="ამინდი">${wxChip()}</button><h1>🗓 ${esc(D.site.title||"მორიგეობა")}</h1></div><div class="bar">`+
   (dirty()?`<span class="pill" style="cursor:pointer" onclick="pub()">● გამოუქვეყნებელი ცვლილებები — დააჭირე</span>`:"")+
   `<button onclick="dl()">⬇ Excel</button><button onclick="print()">🖨</button>`+
   (admin?`<button onclick="$('#xf').click()">⬆ Excel</button><input type="file" id="xf" hidden accept=".xlsx,.xls,.csv" onchange="ul(this)"><button onclick="pv(1)" title="ვიზიტორის ხედი">👁</button><button onclick="dj()" title="data.json ჩამოტვირთვა">💾</button><button onclick="ghSetup()" title="გამოქვეყნების პარამეტრები">⚙</button><button class="p" onclick="pub()">🚀 გამოქვეყნება</button><button onclick="logout()">გასვლა</button>`:(pvm?`<button class="p" onclick="pv(0)">← ადმინში დაბრუნება</button>`:`<button onclick="login()">🔐 ადმინი</button>`))+`</div></header>`;
@@ -279,13 +285,16 @@ async function pub(){
   toast("ქვეყნდება...");
   try{
     const H={Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"},api=`https://api.github.com/repos/${c.repo}`;
-    const ri=await fetch(api,{headers:H});if(!ri.ok)throw new Error(ri.status===401?"ტოკენი არასწორია ან ვადაგასულია (401)":ri.status===404?"რეპოზიტორია „"+c.repo+"“ ვერ მოიძებნა, ან ტოკენს მასზე წვდომა არ აქვს (404)":"შეცდომა "+ri.status);
-    const br=(await ri.json()).default_branch,u=api+"/contents/data.json";let sha;
-    const g=await fetch(u+"?ref="+br,{headers:H});if(g.ok)sha=(await g.json()).sha;
-    const r=await fetch(u,{method:"PUT",headers:H,body:JSON.stringify({message:"განრიგის განახლება",content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1)))),sha,branch:br})});
-    if(!r.ok)throw new Error((await r.json()).message||r.status);
+    const ri=await fetch(api,{headers:H,cache:"no-store"});if(!ri.ok)throw new Error(ri.status===401?"ტოკენი არასწორია ან ვადაგასულია (401)":ri.status===404?"რეპოზიტორია „"+c.repo+"“ ვერ მოიძებნა, ან ტოკენს მასზე წვდომა არ აქვს (404)":"შეცდომა "+ri.status);
+    const br=(await ri.json()).default_branch,u=api+"/contents/data.json";const content=btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1))));let r,err="";
+    for(let t=0;t<4;t++){let sha;
+      const g=await fetch(u+"?ref="+br+"&_="+Date.now(),{headers:H,cache:"no-store"});if(g.ok)sha=(await g.json()).sha;
+      r=await fetch(u,{method:"PUT",headers:H,body:JSON.stringify({message:"განრიგის განახლება",content,sha,branch:br})});
+      if(r.ok)break;const j=await r.json().catch(()=>({}));err=j.message||String(r.status);
+      if(r.status!==409&&r.status!==422)break;await new Promise(x=>setTimeout(x,800*(t+1)))}
+    if(!r.ok)throw new Error(err);
     remote=JSON.stringify(D);render();toast("✅ გამოქვეყნდა! 1-2 წუთში ყველას გამოუჩნდება");
-  }catch(e){alert("გამოქვეყნება ვერ მოხერხდა:\n"+e.message+"\n\nახლა გაიხსნება პარამეტრები — შეასწორე და ისევ სცადე.");ghSetup()}
+  }catch(e){const au=/401|403|404|Bad credentials|not accessible/i.test(e.message);alert("გამოქვეყნება ვერ მოხერხდა:\n"+e.message+(au?"\n\nახლა გაიხსნება პარამეტრები — შეასწორე და ისევ სცადე.":"\n\nპარამეტრები ინახება — უბრალოდ ცოტა ხანში ისევ დააჭირე 🚀 გამოქვეყნებას."));if(au)ghSetup()}
 }
 function logout(){if(dirty()&&!confirm("გაქვს გამოუქვეყნებელი ცვლილებები — სხვებისთვის ისინი არ გამოჩნდება. მაინც გავიდე?\n(Cancel და შემდეგ დააჭირე 🚀 გამოქვეყნებას)"))return;pvm=0;admin=false;role="";tab="cal";sessionStorage.removeItem("adm");load()}
 function dj(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="data.json";a.click();toast("ატვირთე data.json GitHub-ზე")}
@@ -329,6 +338,69 @@ function ul(inp){
   }catch(err){console.error(err);toast("ფაილის წაკითხვა ვერ მოხერხდა")}inp.value=""};
   r.readAsArrayBuffer(f);
 }
-load();
+
+/* ===== ამინდი (Open-Meteo) ===== */
+const WCODE={0:["☀️","მოწმენდილი"],1:["🌤","ძირითადად მოწმენდილი"],2:["⛅","ნაწილობრივ მოღრუბლული"],3:["☁️","მოღრუბლული"],45:["🌫","ნისლი"],48:["🌫","ჭირხლიანი ნისლი"],51:["🌦","სუსტი ჟინჟღლა"],53:["🌦","ჟინჟღლა"],55:["🌧","ძლიერი ჟინჟღლა"],56:["🌧","გამყინავი ჟინჟღლა"],57:["🌧","გამყინავი ჟინჟღლა"],61:["🌧","სუსტი წვიმა"],63:["🌧","წვიმა"],65:["🌧","ძლიერი წვიმა"],66:["🌧","გამყინავი წვიმა"],67:["🌧","ძლიერი გამყინავი წვიმა"],71:["🌨","სუსტი თოვლი"],73:["🌨","თოვლი"],75:["❄️","ძლიერი თოვლი"],77:["🌨","თოვლის მარცვლები"],80:["🌦","მცირე კონვექციური წვიმა"],81:["🌧","კონვექციური წვიმა"],82:["⛈","ძლიერი კონვექციური წვიმა"],85:["🌨","თოვლის ჩამოვლა"],86:["❄️","ძლიერი თოვლის ჩამოვლა"],95:["⛈","ჭექა-ქუხილი"],96:["⛈","ჭექა-ქუხილი სეტყვით"],99:["⛈","ძლიერი სეტყვა"]};
+const wxI=(c,day)=>day===0&&(c===0||c===1)?"🌙":(WCODE[c]||["🌡"])[0],wxT=c=>(WCODE[c]||["","—"])[1];
+const QC=[["თბილისი",41.7151,44.8271],["ბათუმი",41.6168,41.6367],["ქუთაისი",42.2679,42.6946],["რუსთავი",41.5495,45.0089],["გორი",41.9842,44.1158],["ზუგდიდი",42.5088,41.8709],["თელავი",41.9198,45.4731],["ფოთი",42.1462,41.6719],["გუდაური",42.4767,44.4797],["მესტია",43.0451,42.7283]];
+let WXL=null,WXD=null,WXS="",wxDlg=false,WXR=[],wxTm=0;
+try{WXL=JSON.parse(localStorage.getItem("wx_loc"))}catch(e){}
+const wxSave=()=>{try{localStorage.setItem("wx_loc",JSON.stringify(WXL))}catch(e){}};
+function wxChip(){if(WXD&&WXL){const c=WXD.current;return`<span class="wxi">${wxI(c.weather_code,c.is_day)}</span><b>${Math.round(c.temperature_2m)}°</b><span class="wxn">${esc(WXL.name||"")}</span>`}
+  return WXS?`<span class="wxi">🌡</span><span class="wxn">ამინდი</span>`:`<span class="wxi">⏳</span>`}
+function wxUpd(){const e=$("#wxc");if(e)e.innerHTML=wxChip();if(wxDlg)wxFill()}
+function geo(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("no geo"));navigator.geolocation.getCurrentPosition(p=>res(p.coords),rej,{enableHighAccuracy:true,timeout:12000,maximumAge:300000})})}
+async function revName(la,lo){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=ka`);const j=await r.json();return j.city||j.locality||j.principalSubdivision||""}catch(e){return""}}
+async function wxInit(){
+  if(!WXL||!WXL.mode)WXL={mode:"auto",name:"",lat:null,lon:null};
+  if(WXL.mode==="auto"){
+    if(WXL.lat!=null)await wxLoad();
+    try{const c=await geo(),moved=WXL.lat==null||Math.abs(c.latitude-WXL.lat)>.02||Math.abs(c.longitude-WXL.lon)>.02||!WXL.name;
+      WXL.lat=c.latitude;WXL.lon=c.longitude;WXL.geoErr=false;if(moved)WXL.name=(await revName(c.latitude,c.longitude))||"ჩემი ადგილი";wxSave()}
+    catch(e){WXL.geoErr=true;if(WXL.lat==null){WXL.lat=41.7151;WXL.lon=44.8271;WXL.name="თბილისი"}wxSave()}
+  }
+  await wxLoad(true);
+}
+async function wxLoad(force){
+  if(!WXL||WXL.lat==null)return;
+  const key=WXL.lat.toFixed(2)+","+WXL.lon.toFixed(2);let ch=null;
+  try{ch=JSON.parse(localStorage.getItem("wx_cache"))}catch(e){}
+  if(ch&&ch.k===key){if(!WXD){WXD=ch.d;WXD._t=ch.t;wxUpd()}if(!force&&Date.now()-ch.t<6e5)return}
+  const u="https://api.open-meteo.com/v1/forecast?latitude="+WXL.lat.toFixed(4)+"&longitude="+WXL.lon.toFixed(4)+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7";
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+  try{const r=await fetch(u,{signal:ac.signal,cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=await r.json();
+    if(key!==WXL.lat.toFixed(2)+","+WXL.lon.toFixed(2))return;
+    j._t=Date.now();WXD=j;WXS="";try{localStorage.setItem("wx_cache",JSON.stringify({k:key,t:j._t,d:j}))}catch(e){}}
+  catch(e){if(!WXD)WXS="ამინდის მონაცემები ვერ ჩაიტვირთა"}
+  clearTimeout(tm);wxUpd();
+}
+function wxOpen(){wxDlg=true;const d=$("#dlg");d.style.width="min(560px,94vw)";
+  d.innerHTML=`<h2>🌤 ამინდი<button class="sm" onclick="$('#dlg').close()">✕</button></h2><div id="wxl" style="margin-bottom:8px"></div><div class="bar"><button class="sm p" onclick="wxAuto()">📍 ჩემი ადგილმდებარეობა</button><input id="wq" placeholder="ქალაქის ძებნა..." autocomplete="off" oninput="clearTimeout(wxTm);wxTm=setTimeout(wxSearch,350)" style="flex:1;min-width:150px"></div><div id="wr" class="wr"></div><div class="qc">${QC.map((c,i)=>`<button class="sm" onclick="wxQ(${i})">${c[0]}</button>`).join("")}</div><div id="wxd"></div>`;
+  d.showModal();wxFill();wxLoad()}
+$("#dlg").addEventListener("close",()=>{wxDlg=false;$("#dlg").style.width=""});
+async function wxSearch(){const q=($("#wq")||{}).value.trim(),R=$("#wr");if(!R)return;if(q.length<2){R.innerHTML="";WXR=[];return}
+  try{let res=[];for(const lg of["ka","en"]){const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=8&language="+lg+"&format=json");const j=await r.json();res=j.results||[];if(res.length)break}
+    WXR=res;R.innerHTML=res.length?res.map((x,i)=>`<button class="sm" onclick="wxPick(${i})">📍 ${esc(x.name)}${x.admin1?", "+esc(x.admin1):""}${x.country?" · "+esc(x.country):""}</button>`).join(""):`<p class="note">ვერ ვიპოვე. სცადე სხვა დაწერა ან ლათინური ასოებით.</p>`}
+  catch(e){R.innerHTML=`<p class="note">ძებნა ვერ მოხერხდა — შეამოწმე ინტერნეტი.</p>`}}
+function wxSet(name,la,lo){WXL={mode:"city",name,lat:la,lon:lo};wxSave();WXD=null;WXS="";wxUpd();wxLoad(true)}
+function wxPick(i){const x=WXR[i];if(!x)return;wxSet(x.name,x.latitude,x.longitude);$("#wq").value="";$("#wr").innerHTML=""}
+function wxQ(i){const c=QC[i];wxSet(c[0],c[1],c[2])}
+async function wxAuto(){toast("ლოკაციის განსაზღვრა...");WXL={mode:"auto",name:"",lat:null,lon:null};WXD=null;WXS="";wxUpd();await wxInit();toast(WXL.geoErr?"ლოკაცია ვერ განისაზღვრა — დაშვება ჩართე ბრაუზერში":"📍 "+WXL.name)}
+function wxFill(){const L=$("#wxl"),B=$("#wxd");if(!L||!B||!WXL)return;
+  L.innerHTML=`📍 <b>${esc(WXL.name||"—")}</b> <span class="note">${WXL.mode==="auto"?"(ავტომატური ლოკაცია)":"(არჩეული ქალაქი)"}</span>`+(WXL.mode==="auto"&&WXL.geoErr?`<div class="note" style="color:#dc2626">ლოკაციაზე წვდომა ვერ მოხერხდა — ბრაუზერში ჩართე ლოკაციის უფლება ან აირჩიე ქალაქი.</div>`:"");
+  if(!WXD){B.innerHTML=`<p class="note">${esc(WXS)||"იტვირთება..."}</p>`;return}
+  const c=WXD.current,H=WXD.hourly,Y=WXD.daily;let i=H.time.findIndex(t=>t>=c.time.slice(0,13)+":00");if(i<0)i=0;
+  const hr=[];for(let j=i;j<Math.min(i+24,H.time.length);j++)hr.push(`<div class="hi"><b>${j===i?"ახლა":H.time[j].slice(11,13)}</b><span>${wxI(H.weather_code[j],H.is_day[j])}</span><b>${Math.round(H.temperature_2m[j])}°</b><small>${H.precipitation_probability[j]>=20?"💧"+H.precipitation_probability[j]+"%":""}</small></div>`);
+  const dy=Y.time.map((t,k)=>{const d=new Date(t+"T12:00");return`<div class="dr"><span><b>${k?WF[wdi(d)]:"დღეს"}</b> <small>${d.getDate()} ${MN[d.getMonth()].slice(0,3)}</small></span><span title="${esc(wxT(Y.weather_code[k]))}">${wxI(Y.weather_code[k],1)}</span><small>${Y.precipitation_probability_max[k]!=null?"💧"+Y.precipitation_probability_max[k]+"%":""}</small><span><b>${Math.round(Y.temperature_2m_max[k])}°</b> <small>${Math.round(Y.temperature_2m_min[k])}°</small></span></div>`}).join("");
+  const tt=Math.round(c.temperature_2m);
+  B.innerHTML=`<div style="display:flex;align-items:center;gap:14px;margin-top:12px"><span style="font-size:54px;line-height:1">${wxI(c.weather_code,c.is_day)}</span><div><div style="font-size:38px;font-weight:800;line-height:1">${tt}°C</div><div class="note" style="font-size:14px">${esc(wxT(c.weather_code))} · იგრძნობა ${Math.round(c.apparent_temperature)}°</div></div></div>
+  <div class="wg"><div>ტენიანობა<b>${Math.round(c.relative_humidity_2m)}%</b></div><div>ქარი<b><span style="display:inline-block;transform:rotate(${(c.wind_direction_10m+180)%360}deg)">↑</span> ${Math.round(c.wind_speed_10m)} კმ/სთ</b>ნაკადი ${Math.round(c.wind_gusts_10m)}</div><div>ნალექი ახლა<b>${c.precipitation} მმ</b></div><div>ღრუბლიანობა<b>${Math.round(c.cloud_cover)}%</b></div><div>წნევა<b>${Math.round(c.pressure_msl)} hPa</b></div><div>UV ინდექსი (დღეს)<b>${Y.uv_index_max[0]!=null?Math.round(Y.uv_index_max[0]*10)/10:"—"}</b></div><div>მზის ამოსვლა<b>🌅 ${Y.sunrise[0].slice(11,16)}</b></div><div>მზის ჩასვლა<b>🌇 ${Y.sunset[0].slice(11,16)}</b></div></div>
+  <h2 style="margin:16px 0 4px;font-size:14px">მომდევნო 24 საათი</h2><div class="hs">${hr.join("")}</div>
+  <h2 style="margin:14px 0 2px;font-size:14px">7 დღის პროგნოზი</h2>${dy}
+  <p class="note" style="margin-top:10px">მონაცემები: Open-Meteo · განახლდა ${new Date(WXD._t||Date.now()).toLocaleTimeString("ka-GE",{hour:"2-digit",minute:"2-digit"})}</p>`}
+setInterval(()=>{if(!document.hidden)wxLoad()},6e5);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&WXD&&Date.now()-(WXD._t||0)>6e5)wxLoad()});
+
+load();wxInit();
 setInterval(()=>{if($("#dlg").open)return;const t=iso(new Date());if(!admin){if(!pvm)load()}else if(t!==lastDay)render();lastDay=t},60000);
 </script></body></html>
