@@ -59,15 +59,42 @@ label.c{display:flex;gap:10px;padding:9px 10px;align-items:center;border-radius:
 #ts{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#111c;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:99;pointer-events:none;backdrop-filter:blur(8px)}#ts.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:640px){.day{min-height:62px;padding:3px;font-size:10px}.chip{padding:1px 3px;font-size:10px}.nm{font-size:23px}.hero{padding:18px}.card{padding:14px}}
 @media print{header,.tabs,.bar,.up,#ct-card,.note{display:none!important}body{background:#fff}.hero{box-shadow:none}}
+
+.lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}.chip{cursor:pointer}.tabs{flex-wrap:wrap}
+dialog .av.lg{background:hsl(var(--h) 55% 42%);border:0;margin:auto}
+.bn{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;padding:12px 16px;border-radius:14px;font-weight:700;color:#fff;text-decoration:none;overflow:hidden;position:relative}
+.bn.info{background:linear-gradient(90deg,#2563eb,#06b6d4)}.bn.warn{background:linear-gradient(90deg,#f59e0b,#ef4444)}.bn.promo{background:linear-gradient(90deg,#7c3aed,#ec4899)}.bn.ok{background:linear-gradient(90deg,#16a34a,#84cc16)}
+.bi{font-size:22px}.mq{overflow:hidden;width:100%;white-space:nowrap}.mq>span{display:inline-block;padding-left:100%;animation:mq 14s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
+.a-pulse{animation:bp 1.6s ease-in-out infinite}@keyframes bp{50%{transform:scale(1.025)}}
+.a-glow{animation:bg 1.8s ease-in-out infinite}@keyframes bg{50%{box-shadow:0 0 28px 4px #ffffff8c,0 0 0 3px #fff6}}
+.a-blink .bt{animation:bb 1.1s steps(2,start) infinite}@keyframes bb{50%{opacity:.25}}
+.a-slide{animation:bs .8s cubic-bezier(.2,.9,.3,1.2)}@keyframes bs{from{transform:translateY(-30px);opacity:0}}
+.a-shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff73 50%,transparent 65%);transform:translateX(-100%);animation:sh 2.6s infinite}@keyframes sh{to{transform:translateX(100%)}}
+.info a{color:var(--pr)}.info img,.info video,.info iframe{max-width:100%;border-radius:12px}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.fm label,label>textarea{font-size:12.5px;color:var(--mu)}.fm label{display:grid;gap:4px}
+select,textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);width:100%}textarea{resize:vertical;margin-top:4px}
+input[type=color]{width:100%;height:42px;padding:2px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+
+.tb{display:flex;gap:6px;align-items:center;margin-top:14px;font-size:12px;color:var(--mu)}.tb span{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb button{padding:3px 10px;font-size:13px}
+.adm .slot{border-left:3px solid var(--bd);padding-left:10px;margin-top:6px}.slot.off{opacity:.5}
+.addbar{display:flex;gap:6px;justify-content:center;margin-top:10px;opacity:.6}.addbar:hover{opacity:1}.addbar button{padding:4px 12px;font-size:12px;border-style:dashed}
+.fl{position:fixed;z-index:30;max-width:min(340px,calc(100vw - 24px))}.fl.br{right:12px;bottom:12px}.fl.bl{left:12px;bottom:12px}.fl.bb{left:0;right:0;bottom:0;max-width:none}
+.fl .bn,.fl .card{margin:0;box-shadow:0 10px 30px #0006}.fl.bb .bn{border-radius:0}
+.fl .x{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;padding:0;justify-content:center}.fl.bb .x{top:50%;right:10px;transform:translateY(-50%)}
+.fm1{display:grid;gap:10px}.fm1 label{display:grid;gap:4px;font-size:12.5px;color:var(--mu)}dialog{max-height:88vh;overflow:auto}
 </style></head><body><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
 <script>
 const DEFAULT={"employees":[{"id":"e1","name":"შალვა გაგნიძე","phone":"551770200"},{"id":"e2","name":"გუგა ბალანჩივაძე","phone":"577978792"},{"id":"e3","name":"აკო ყალიჩავა","phone":"551688899"},{"id":"e4","name":"გიორგი ბოჭორიშვილი","phone":"591927831"},{"id":"e5","name":"გიორგი ლომიძე","phone":"555558222"},{"id":"e6","name":"ზაზა დემეტრაშვილი","phone":"591111887"},{"id":"e7","name":"ალექსანდრე ტუხაშვილი","phone":"595391916"},{"id":"e8","name":"ვასო გოგალაძე","phone":"557949827"},{"id":"e9","name":"გიორგი ტარყაშვილი","phone":""}],"schedule":{"2026-12-01":["e8"],"2026-12-02":["e3"],"2026-12-03":["e4"],"2026-12-04":["e5"],"2026-12-05":["e2"],"2026-12-06":["e7"],"2026-12-07":["e9"],"2026-12-08":["e3"],"2026-12-09":["e6"],"2026-12-10":["e8"],"2026-12-11":["e1"],"2026-12-12":["e4"],"2026-12-13":["e5"],"2026-12-14":["e2"],"2026-12-15":["e7"],"2026-12-16":["e9"],"2026-12-17":["e1"],"2026-12-18":["e6"],"2026-12-19":["e8"],"2026-12-20":["e1"],"2026-12-21":["e4"],"2026-12-22":["e5"],"2026-12-23":["e2"],"2026-12-24":["e7"],"2026-12-25":["e9"],"2026-12-26":["e3"],"2026-12-27":["e6"],"2026-12-28":["e8"],"2026-12-29":["e1"],"2026-12-30":["e4"],"2026-12-31":["e9"],"2027-01-01":["e9"],"2027-01-02":["e8"],"2027-01-03":["e3"],"2027-01-04":["e7"],"2027-01-05":["e6"],"2027-01-06":["e8"],"2027-01-07":["e1"],"2027-01-08":["e4"],"2027-01-09":["e5"],"2027-01-10":["e2"],"2027-01-11":["e7"],"2027-01-12":["e9"],"2027-01-13":["e3"],"2027-01-14":["e6"],"2027-01-15":["e8"],"2027-01-16":["e1"],"2027-01-17":["e4"],"2027-01-18":["e5"],"2027-01-19":["e6"],"2027-01-20":["e7"],"2027-01-21":["e9"],"2027-01-22":["e3"],"2027-01-23":["e6"],"2027-01-24":["e8"],"2027-01-25":["e1"],"2027-01-26":["e4"],"2027-01-27":["e5"],"2027-01-28":["e2"],"2027-01-29":["e7"],"2027-01-30":["e9"],"2027-01-31":["e3"],"2027-02-01":["e6"],"2027-02-02":["e8"],"2027-02-03":["e1"],"2027-02-04":["e4"],"2027-02-05":["e5"],"2027-02-06":["e2"],"2027-02-07":["e7"],"2027-02-08":["e9"],"2027-02-09":["e3"],"2027-02-10":["e6"],"2027-02-11":["e8"],"2027-02-12":["e1"],"2027-02-13":["e4"],"2027-02-14":["e5"],"2027-02-15":["e2"],"2027-02-16":["e7"],"2027-02-17":["e9"],"2027-02-18":["e3"],"2027-02-19":["e6"],"2027-02-20":["e8"],"2027-02-21":["e1"],"2027-02-22":["e4"],"2027-02-23":["e5"],"2027-02-24":["e2"],"2027-02-25":["e7"],"2027-02-26":["e9"],"2027-02-27":["e3"],"2027-02-28":["e6"],"2027-03-01":["e8"],"2027-03-02":["e1"],"2027-03-03":["e4"],"2027-03-04":["e5"],"2027-03-05":["e2"],"2027-03-06":["e7"],"2027-03-07":["e9"],"2027-03-08":["e3"],"2027-03-09":["e6"],"2027-03-10":["e8"],"2027-03-11":["e1"],"2027-03-12":["e4"],"2027-03-13":["e5"],"2027-03-14":["e2"],"2027-03-15":["e7"],"2027-03-16":["e9"],"2027-03-17":["e3"],"2027-03-18":["e6"],"2027-03-19":["e8"],"2027-03-20":["e1"],"2027-03-21":["e4"],"2027-03-22":["e5"],"2027-03-23":["e2"],"2027-03-24":["e7"],"2027-03-25":["e9"],"2027-03-26":["e3"],"2027-03-27":["e6"],"2027-03-28":["e8"],"2027-03-29":["e1"],"2027-03-30":["e4"],"2027-03-31":["e5"],"2027-04-01":["e2"],"2027-04-02":["e7"],"2027-04-03":["e9"],"2027-04-04":["e3"],"2027-04-05":["e6"],"2027-04-06":["e8"],"2027-04-07":["e1"],"2027-04-08":["e4"],"2027-04-09":["e5"],"2027-04-10":["e2"],"2027-04-11":["e7"],"2027-04-12":["e9"],"2027-04-13":["e3"],"2027-04-14":["e6"],"2027-04-15":["e8"],"2027-04-16":["e1"],"2027-04-17":["e4"],"2027-04-18":["e5"],"2027-04-19":["e2"],"2027-04-20":["e7"],"2027-04-21":["e9"],"2027-04-22":["e3"],"2027-04-23":["e6"],"2027-04-24":["e8"],"2027-04-25":["e1"],"2027-04-26":["e4"],"2027-04-27":["e5"],"2027-04-28":["e2"],"2027-04-29":["e7"],"2027-04-30":["e9"],"2027-06-01":["e4"],"2027-06-02":["e5"],"2027-06-03":["e2"],"2027-06-04":["e7"],"2027-06-05":["e9"],"2027-06-06":["e3"],"2027-06-07":["e6"],"2027-06-08":["e8"],"2027-06-09":["e1"],"2027-06-10":["e4"],"2027-06-11":["e5"],"2027-06-12":["e2"],"2027-06-13":["e7"],"2027-06-14":["e9"],"2027-06-15":["e3"],"2027-06-16":["e6"],"2027-06-17":["e8"],"2027-06-18":["e1"],"2027-06-19":["e4"],"2027-06-20":["e5"],"2027-06-21":["e2"],"2027-06-22":["e7"],"2027-06-23":["e9"],"2027-06-24":["e3"],"2027-06-25":["e6"],"2027-06-26":["e8"],"2027-06-27":["e1"],"2027-06-28":["e4"],"2027-06-29":["e5"],"2027-06-30":["e2"]}};
 const HASH="e5ca42feb9c4fb1db7180246bd2557befccb85890877ff64f33d194d275740e0";
 const MN=["იანვარი","თებერვალი","მარტი","აპრილი","მაისი","ივნისი","ივლისი","აგვისტო","სექტემბერი","ოქტომბერი","ნოემბერი","დეკემბერი"];
 const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ","კვი"],WF=["ორშაბათი","სამშაბათი","ოთხშაბათი","ხუთშაბათი","პარასკევი","შაბათი","კვირა"];
-let D={employees:[],schedule:{}},remote="",admin=sessionStorage.getItem("adm")==="1",tab="cal",swap=null,swapMode=false,q="",lastDay="";
+let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=sessionStorage.getItem("adm")||"",admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
+let monthSet=0;const VER="v4";
+const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;
+  if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
+  delete s.banner;delete s.info;if(!s.layout)s.layout=["hero","up","cal"];return o};
 function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const emp=id=>D.employees.find(e=>e.id===id),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -85,40 +112,94 @@ const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const wdi=d=>(d.getDay()+6)%7;
 async function load(force){
   let j=null;try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(r.ok)j=await r.json()}catch(e){}
-  if(!j||!j.employees)j=DEFAULT;remote=JSON.stringify(j);D=JSON.parse(remote);
-  if(admin&&!force){try{const dr=JSON.parse(localStorage.getItem("duty_draft"));if(dr&&dr.employees)D=dr}catch(e){}}
+  if(!j||!j.employees)j=DEFAULT;norm(j);remote=JSON.stringify(j);D=JSON.parse(remote);
+  if(admin&&!force){try{const dr=JSON.parse(localStorage.getItem("duty_draft"));if(dr&&dr.employees)D=norm(dr)}catch(e){}}
+  if(!monthSet){monthSet=1;const ks=Object.keys(D.schedule).sort();if(ks.length&&!ks.some(k=>k.startsWith(iso(cur).slice(0,7)))){const n=ks.find(k=>k>=iso(new Date()))||ks[ks.length-1];cur=new Date(+n.slice(0,4),+n.slice(5,7)-1,1)}}
   render();
 }
 function btns(e,big){if(!intl(e.phone))return`<span class="note">ნომერი არ არის</span>`;
   return`<a class="btn g" href="tel:+${intl(e.phone)}">📞 დარეკვა</a><a class="btn v" href="viber://chat?number=%2B${intl(e.phone)}">💬 Viber</a>`}
+const FONTS={sys:'system-ui,-apple-system,"Noto Sans Georgian","Segoe UI",sans-serif',nsg:'"Noto Sans Georgian",sans-serif',nsrg:'"Noto Serif Georgian",serif',sylf:'Sylfaen,"BPG Nino Mtavruli",Georgia,serif',mono:'ui-monospace,Consolas,monospace'};
+function applySite(){const s=D.site,r=document.documentElement;document.body.style.fontFamily=FONTS[s.font]||FONTS.sys;
+  s.accent?r.style.setProperty("--pr",s.accent):r.style.removeProperty("--pr");document.title=s.title||"მორიგეობის განრიგი";
+  if((s.font==="nsg"||s.font==="nsrg")&&!$("#gf")){const l=document.createElement("link");l.id="gf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&family=Noto+Serif+Georgian:wght@400;700&display=swap";document.head.appendChild(l)}}
+const lnk=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>");
+const gb=id=>D.site.blocks.find(x=>x.id===id),isEmpty=b=>b.kind==="banner"?!b.text:!(b.title||b.text||b.html);
+function blk(b){
+  if(b.kind==="banner"){const t=(b.icon?`<span class="bi">${esc(b.icon)}</span>`:"")+`<span class="bt">${esc(b.text)}</span>`,c=`bn ${b.style||"info"} a-${b.anim||"none"}`,i=b.anim==="marquee"?`<div class="mq"><span>${t}</span></div>`:t;
+    return b.link?`<a class="${c}" href="${esc(b.link)}" target="_blank" rel="noopener">${i}</a>`:`<div class="${c}">${i}</div>`}
+  return`<div class="card info">${b.title?`<h2>📌 ${esc(b.title)}</h2>`:""}${b.text?`<div>${lnk(b.text)}</div>`:""}${b.html||""}</div>`}
+function who(id){const e=emp(id);if(!e)return;const ph=intl(e.phone),st="justify-content:center;padding:14px";
+  $("#dlg").innerHTML=`<div style="text-align:center">${av(e,"lg")}<h2 style="justify-content:center;margin:12px 0 2px;font-size:20px">${esc(e.name)}</h2><div class="note" style="font-size:15px">${esc(fmtPh(e.phone))||"ნომერი არ არის"}</div></div>`+(ph?`<div style="display:grid;gap:8px;margin-top:16px"><a class="btn g" style="${st}" href="tel:+${ph}">📞 დარეკვა</a><a class="btn v" style="${st}" href="viber://chat?number=%2B${ph}">💬 Viber-ზე გადასვლა</a></div>`:"")+`<div class="bar" style="margin-top:12px;justify-content:center"><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  $("#dlg").showModal()}
+function heroHTML(now){
+  const td=onDuty(now),tm=onDuty(addDays(now,1));
+  let h=`<section class="hero"><div class="lb"><i class="live"></i>დღეს მორიგეა · ${now.getDate()} ${MN[now.getMonth()]}, ${WF[wdi(now)]}</div>`;
+  h+=td.length?td.map(e=>`<div class="duty">${av(e,"lg")}<div class="in"><div class="nm lk" onclick="who('${e.id}')">${esc(e.name)}</div><div class="ph">${esc(fmtPh(e.phone))}</div></div><div class="bar">${btns(e)}</div></div>`).join(""):`<div class="duty"><div class="nm">მორიგე არ არის მითითებული</div></div>`;
+  return h+`<div class="nx">ხვალ: <b>${tm.length?tm.map(e=>`<span class="lk" onclick="who('${e.id}')">${esc(e.name)}</span>`).join(", "):"—"}</b></div></section>`}
+function upHTML(now){
+  return`<div class="card"><h2>მომდევნო 7 დღე</h2><div class="up">`+[1,2,3,4,5,6,7].map(i=>{const d=addDays(now,i),l=onDuty(d);return`<div class="u"><b>${WD[wdi(d)]} · ${d.getDate()} ${MN[d.getMonth()].slice(0,3)}</b><span>${l.length?l.map(e=>`<span class="lk" onclick="who('${e.id}')">${esc(shortN(e.name))}</span>`).join("<br>"):"—"}</span></div>`}).join("")+`</div></div>`}
+const SEC={hero:["🟢 დღევანდელი მორიგე",heroHTML],up:["📆 მომდევნო 7 დღე",upHTML],cal:["🗓 კალენდარი",()=>calHTML()]};
+function pageHTML(now){
+  const L=D.site.layout,fl=[];let h="";
+  const add=i=>admin?`<div class="addbar"><button onclick="addB(${i},'banner')">+ ბანერი</button><button onclick="addB(${i},'info')">+ ინფო ბლოკი</button></div>`:"";
+  const slot=(i,label,inner,b)=>admin?`<div class="slot${b&&!b.on?" off":""}"><div class="tb"><span>${label}</span><button onclick="mvB(${i},-1)">↑</button><button onclick="mvB(${i},1)">↓</button>${b?`<button onclick="editB('${b.id}')">✎</button><button onclick="togB('${b.id}')">${b.on?"👁":"🚫"}</button><button class="d" onclick="delB('${b.id}')">🗑</button>`:""}</div>${inner}</div>`:inner;
+  L.forEach((id,i)=>{
+    h+=add(i);const b=gb(id),vis=b&&b.on&&!isEmpty(b);
+    if(b){if(b.float){if(vis&&!sessionStorage.getItem("hb_"+id))fl.push(b);if(admin)h+=slot(i,"📌 მცურავი: "+esc((b.text||b.title||"").slice(0,30)),`<div class="note" style="padding:8px 0">ეკრანზე მიმაგრებული ბლოკი${vis?"":" (გამორთულია)"}</div>`,b)}
+      else if(vis)h+=slot(i,(b.kind==="banner"?"📢 ":"📌 ")+esc((b.text||b.title||"").slice(0,30)),blk(b),b);
+      else if(admin)h+=slot(i,"(ცარიელია / გამორთულია)",`<div class="note" style="padding:8px 0">ბლოკი არ ჩანს</div>`,b)}
+    else if(SEC[id])h+=slot(i,SEC[id][0],SEC[id][1](now))});
+  h+=add(L.length);
+  return h+fl.map(b=>`<div class="fl ${b.float}">${blk(b)}${admin?"":`<button class="x" onclick="hideB('${b.id}')">✕</button>`}</div>`).join("")}
+function mvB(i,d){const L=D.site.layout,j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];save();render()}
+function addB(i,kind){const id="b"+uid();D.site.blocks.push(kind==="banner"?{id,kind,on:true,text:"ახალი ბანერი",icon:"📢",style:"info",anim:"none"}:{id,kind,on:true,title:"ინფორმაცია",text:"ტექსტი..."});D.site.layout.splice(i,0,id);save();render();editB(id)}
+function togB(id){gb(id).on=!gb(id).on;save();render()}
+function delB(id){if(!confirm("წავშალო ბლოკი?"))return;D.site.blocks=D.site.blocks.filter(x=>x.id!==id);D.site.layout=D.site.layout.filter(x=>x!==id);save();render();toast("წაიშალა")}
+function hideB(id){sessionStorage.setItem("hb_"+id,"1");render()}
+function sb(id,k,v){gb(id)[k]=v;save();render()}
+function editB(id){
+  const b=gb(id),I=(k,l)=>`<label>${l}<input value="${esc(b[k]??"")}" oninput="sb('${id}','${k}',this.value)"></label>`,
+  S=(k,l,o)=>`<label>${l}<select onchange="sb('${id}','${k}',this.value)">${o.map(([v,t])=>`<option value="${v}" ${(b[k]||o[0][0])==v?"selected":""}>${t}</option>`).join("")}</select></label>`,
+  X=(k,l,r)=>`<label>${l}<textarea rows="${r}" oninput="sb('${id}','${k}',this.value)">${esc(b[k]??"")}</textarea></label>`;
+  $("#dlg").innerHTML=`<h2>${b.kind==="banner"?"📢 ბანერი":"📌 ინფო ბლოკი"}</h2><div class="fm1">`+(b.kind==="banner"?X("text","ტექსტი",2)+I("icon","ემოჯი (მაგ. 🔥)")+S("style","ფერი",[["info","ლურჯი"],["warn","ნარინჯისფერ-წითელი"],["promo","იისფერ-ვარდისფერი"],["ok","მწვანე"]])+S("anim","ანიმაცია",[["none","არაა"],["marquee","მორბენალი ტექსტი"],["pulse","პულსაცია"],["glow","ნათება"],["shine","ბრწყინვა"],["blink","ციმციმი"],["slide","ჩამოსრიალება"]])+I("link","ბმული (არასავალდებულო)"):I("title","სათაური")+X("text","ტექსტი (ბმულები ავტომატურად აქტიურდება)",4)+X("html","საკუთარი HTML — არასავალდებულო (სურათი, ვიდეო, ღილაკი...)",3))+S("float","ადგილი",[["","გვერდზე (ჩვეულებრივი)"],["br","მცურავი — ქვემოთ მარჯვნივ"],["bl","მცურავი — ქვემოთ მარცხნივ"],["bb","ქვედა ზოლი (მიმაგრებული)"]])+`</div><div class="bar" style="margin-top:14px"><button class="p" onclick="$('#dlg').close()">მზადაა</button></div>`;
+  $("#dlg").showModal()}
 function render(){
-  const now=new Date(),td=onDuty(now),tm=onDuty(addDays(now,1));lastDay=iso(now);
-  let h=`<header><h1>🗓 მორიგეობა</h1><div class="bar">`+
+  applySite();
+  const now=new Date(),T=admin?(tab==="users"&&role!=="owner"?"cal":tab):"cal";lastDay=iso(now);
+  let h=`<header><h1>🗓 ${esc(D.site.title||"მორიგეობა")}</h1><div class="bar">`+
   (dirty()?`<span class="pill">● გამოუქვეყნებელი ცვლილებები</span>`:"")+
   `<button onclick="dl()">⬇ Excel</button><button onclick="print()">🖨</button>`+
   (admin?`<button onclick="$('#xf').click()">⬆ Excel</button><input type="file" id="xf" hidden accept=".xlsx,.xls,.csv" onchange="ul(this)"><button class="p" onclick="dj()">💾 data.json</button><button onclick="logout()">გასვლა</button>`:`<button onclick="login()">🔐 ადმინი</button>`)+`</div></header>`;
-  h+=`<section class="hero"><div class="lb"><i class="live"></i>დღეს მორიგეა · ${now.getDate()} ${MN[now.getMonth()]}, ${WF[wdi(now)]}</div>`;
-  h+=td.length?td.map(e=>`<div class="duty">${av(e,"lg")}<div class="in"><div class="nm">${esc(e.name)}</div><div class="ph">${esc(fmtPh(e.phone))}</div></div><div class="bar">${btns(e)}</div></div>`).join(""):`<div class="duty"><div class="nm">მორიგე არ არის მითითებული</div></div>`;
-  h+=`<div class="nx">ხვალ: <b>${tm.length?tm.map(e=>esc(e.name)).join(", "):"—"}</b></div></section>`;
-  h+=`<div class="card"><h2>მომდევნო 7 დღე</h2><div class="up">`+[1,2,3,4,5,6,7].map(i=>{const d=addDays(now,i),l=onDuty(d);return`<div class="u"><b>${WD[wdi(d)]} · ${d.getDate()} ${MN[d.getMonth()].slice(0,3)}</b><span>${l.length?l.map(e=>esc(shortN(e.name))).join("<br>"):"—"}</span></div>`}).join("")+`</div></div>`;
-  if(admin)h+=`<div class="tabs"><button class="${tab==="cal"?"p":""}" onclick="tab='cal';render()">📅 განრიგი</button><button class="${tab==="emp"?"p":""}" onclick="tab='emp';render()">👥 თანამშრომლები</button></div>`;
-  h+=(!admin||tab==="cal")?calHTML():empHTML();
-  h+=`<div class="card" id="ct-card"><h2>საკონტაქტო ინფორმაცია</h2><input type="text" placeholder="🔎 ძებნა სახელით ან ნომრით" value="${esc(q)}" oninput="q=this.value;rc()"><div class="grid" id="ct" style="margin-top:12px"></div></div>`;
+  if(admin)h+=`<div class="tabs">`+[["cal","📄 გვერდი"],["emp","👥 თანამშრომლები"],["site","🎨 გარეგნობა"],...(role==="owner"?[["users","🔑 ადმინები"]]:[])].map(([k,t])=>`<button class="${T===k?"p":""}" onclick="tab='${k}';render()">${t}</button>`).join("")+`</div>`;
+  if(T==="cal")h+=(admin?`<p class="note" style="margin:12px 0 0">ბანერის ან ინფო ბლოკის დასამატებლად დააჭირე „+“ ღილაკს სასურველ ადგილას. ↑ ↓ — გადაადგილება, ✎ — რედაქტირება, 👁 — დამალვა, 🗑 — წაშლა.</p>`:"")+pageHTML(now);
+  else h+=T==="emp"?empHTML():T==="site"?siteHTML():usersHTML();
   if(admin)h+=`<p class="note">ცვლილებები ინახება ამ ბრაუზერში. სხვებისთვის გამოსაქვეყნებლად ჩამოტვირთე „💾 data.json“ და ატვირთე GitHub-ზე რეპოზიტორიაში ძველის ნაცვლად.${dirty()?` <a href="#" onclick="resetD();return false">დაბრუნება გამოქვეყნებულ ვერსიაზე</a>`:""}</p>`;
-  const a=$("#app");a.className="w"+(admin?" adm":"");a.innerHTML=h;rc();
+  h+=`<p class="note" style="text-align:center;margin-top:24px">${VER}</p>`;
+  const a=$("#app");a.className="w"+(admin?" adm":"");a.innerHTML=h;a.style.zoom=(D.site.size||100)/100;
 }
-function rc(){
-  const k=q.trim().toLowerCase(),l=D.employees.filter(e=>!k||e.name.toLowerCase().includes(k)||String(e.phone).includes(k));
-  $("#ct").innerHTML=l.map(e=>`<div class="ct">${av(e)}<div class="in"><b>${esc(e.name)}</b><span class="m">${esc(fmtPh(e.phone))||"—"}</span></div><div class="bt">${intl(e.phone)?`<a class="btn g" href="tel:+${intl(e.phone)}">📞</a><a class="btn v" href="viber://chat?number=%2B${intl(e.phone)}">💬</a>`:""}</div></div>`).join("")||`<span class="note">ვერაფერი მოიძებნა</span>`;
+function ss(p,v){const a=p.split(".");let o=D.site;while(a.length>1){const k=a.shift();o=o[k]=o[k]||{}}o[a[0]]=v;save();render();toast("შენახულია")}
+function siteHTML(){
+  const g=k=>D.site[k]??"";
+  return`<div class="card"><h2>🎨 გარეგნობა</h2><div class="fm"><label>საიტის სათაური<input value="${esc(g("title"))}" onchange="ss('title',this.value)"></label><label>შრიფტი<select onchange="ss('font',this.value)">${[["sys","სტანდარტული"],["nsg","Noto Sans Georgian"],["nsrg","Noto Serif Georgian (სერიფიანი)"],["sylf","Sylfaen"],["mono","მონოსივრცული"]].map(([v,t])=>`<option value="${v}" ${(g("font")||"sys")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>ზომა<select onchange="ss('size',this.value)">${[["100","ნორმალური"],["90","მცირე"],["115","დიდი"],["130","ძალიან დიდი"]].map(([v,t])=>`<option value="${v}" ${(g("size")||"100")===v?"selected":""}>${t}</option>`).join("")}</select></label><label>აქცენტის ფერი<input type="color" value="${g("accent")||"#0f766e"}" onchange="ss('accent',this.value)"></label></div><div class="bar" style="margin-top:10px"><button class="sm" onclick="ss('accent','')">ფერის დაბრუნება</button></div><p class="note">ბანერებს და ინფო ბლოკებს ამატებ ჩანართში „📄 გვერდი“.</p></div>`;
 }
+function usersHTML(){
+  return`<div class="card"><h2>🔑 ადმინისტრატორები</h2><table><tr><td><b>umchedlishvili</b></td><td class="note">მთავარი ადმინი</td><td style="width:50px"></td></tr>`+D.admins.map((a,i)=>`<tr><td><b>${esc(a.u)}</b></td><td class="note">ადმინი</td><td><button class="d sm" onclick="rmA(${i})">✕</button></td></tr>`).join("")+`</table><div class="fm" style="margin-top:12px"><label>იუზერი<input id="nu" autocomplete="off"></label><label>პაროლი<input id="np" autocomplete="off"></label></div><div class="bar" style="margin-top:10px"><button class="p" onclick="addA()">+ ადმინის დამატება</button></div><p class="note">ახალი ადმინი შესვლას შეძლებს მას შემდეგ, რაც data.json GitHub-ზე გამოქვეყნდება. ადმინს აქვს განრიგის, თანამშრომლებისა და საიტის რედაქტირების უფლება; ადმინების მართვა მხოლოდ შენ შეგიძლია. პაროლი ინახება დაშიფრული (ჰეშის სახით), მაგრამ data.json საჯაროა, ამიტომ გამოიყენე გრძელი პაროლი.</p></div>`;
+}
+async function hpw(u,p,s){let x=s+":"+u.toLowerCase()+":"+p;for(let i=0;i<3000;i++)x=await sha(x);return x}
+async function addA(){const u=$("#nu").value.trim(),pw=$("#np").value;
+  if(u.length<3||pw.length<6)return toast("იუზერი მინ. 3, პაროლი მინ. 6 სიმბოლო");
+  if(u.toLowerCase()==="umchedlishvili"||D.admins.some(a=>a.u.toLowerCase()===u.toLowerCase()))return toast("ასეთი იუზერი უკვე არსებობს");
+  const salt=uid();D.admins.push({u,salt,h:await hpw(u,pw,salt)});save();render();toast("ადმინი დაემატა")}
+function rmA(i){if(!confirm("წავშალო ადმინი "+D.admins[i].u+"?"))return;D.admins.splice(i,1);save();render();toast("წაიშალა")}
 function monthCount(id){const p=cur.getFullYear()+"-"+pad(cur.getMonth()+1);return Object.entries(D.schedule).filter(([k,v])=>k.startsWith(p)&&v.includes(id)).length}
 function calHTML(){
   const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),off=wdi(new Date(y,m,1)),ti=iso(new Date());
   let h=`<div class="card"><h2><button class="sm" onclick="mv(-1)">◀</button><span>${MN[m]} ${y}</span><span class="bar"><button class="sm" onclick="mv(0)">დღეს</button><button class="sm" onclick="mv(1)">▶</button></span></h2>`;
-  if(admin)h+=`<div class="bar" style="margin-bottom:12px"><button class="${swapMode?"p":""}" onclick="swapMode=!swapMode;swap=null;render()">🔄 გადანაცვლება${swapMode?(swap?" — აირჩიე მეორე დღე":" — აირჩიე პირველი დღე"):""}</button><span class="note">დღეზე დაჭერა — მორიგის არჩევა</span></div>`;
+  if(admin)h+=`<div class="bar" style="margin-bottom:12px"><button class="${swapMode?"p":""}" onclick="swapMode=!swapMode;swap=null;render()">🔄 გადანაცვლება${swapMode?(swap?" — აირჩიე მეორე დღე":" — აირჩიე პირველი დღე"):""}</button><span class="note">დღის უჯრაზე დაჭერა — მორიგის არჩევა · სახელზე — დარეკვა/Viber</span></div>`;
   h+=`<div class="cal">`+WD.map(w=>`<div class="h">${w}</div>`).join("")+`<div class="day o"></div>`.repeat(off);
   for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),l=(D.schedule[k]||[]).map(emp).filter(Boolean),c=(off+d-1)%7;
-    h+=`<div class="day${c>4?" we":""}${k===ti?" t":""}${swap===k?" sel":""}" ${admin?`onclick="pick('${k}')"`:""}><b>${d}</b>${l.map(e=>`<span class="chip" style="--h:${hue(e.id)}" title="${esc(e.name)}">${esc(shortN(e.name))}</span>`).join("")}</div>`}
+    h+=`<div class="day${c>4?" we":""}${k===ti?" t":""}${swap===k?" sel":""}" ${admin?`onclick="pick('${k}')"`:""}><b>${d}</b>${l.map(e=>`<span class="chip" style="--h:${hue(e.id)}" title="${esc(e.name)}" onclick="if(!swapMode){event.stopPropagation();who('${e.id}')}">${esc(shortN(e.name))}</span>`).join("")}</div>`}
   return h+`</div></div>`;
 }
 function empHTML(){
@@ -158,10 +239,11 @@ function login(){
   $("#dlg").showModal();$("#lu").focus();
 }
 async function doLogin(){
-  let ok=false;try{ok=await sha($("#lu").value.trim()+":"+$("#lp").value)===HASH}catch(e){}
-  if(ok){admin=true;sessionStorage.setItem("adm","1");$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი")
+  const u=$("#lu").value.trim(),pw=$("#lp").value;let r="";
+  try{if(await sha(u+":"+pw)===HASH)r="owner";else{const a=D.admins.find(x=>x.u.toLowerCase()===u.toLowerCase());if(a&&await hpw(a.u,pw,a.salt)===a.h)r="admin"}}catch(e){}
+  if(r){role=r;admin=true;sessionStorage.setItem("adm",r);$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი")
 }
-function logout(){admin=false;sessionStorage.removeItem("adm");load()}
+function logout(){admin=false;role="";tab="cal";sessionStorage.removeItem("adm");load()}
 function dj(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="data.json";a.click();toast("ატვირთე data.json GitHub-ზე")}
 function dl(){
   const wb=XLSX.utils.book_new(),by={};
@@ -185,7 +267,7 @@ function findE(n,list){n=n.trim().replace(/\s+/g," ");let x=list.find(e=>e.name=
 function ul(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=e=>{try{
-    const wb=XLSX.read(e.target.result,{type:"array",cellDates:true}),ND={employees:D.employees.map(x=>({...x})),schedule:{...D.schedule}},seen={},created=[];
+    const wb=XLSX.read(e.target.result,{type:"array",cellDates:true}),ND={employees:D.employees.map(x=>({...x})),schedule:{...D.schedule},site:D.site,admins:D.admins},seen={},created=[];
     const person=n=>{let x=findE(n,ND.employees);if(!x){x={id:uid(),name:n.trim().replace(/\s+/g," "),phone:""};ND.employees.push(x);created.push(x.name)}return x};
     const put=(d,n)=>{if(!seen[d]){ND.schedule[d]=[];seen[d]=1}const x=person(n);if(!ND.schedule[d].includes(x.id))ND.schedule[d].push(x.id)};
     wb.SheetNames.forEach(sn=>{
