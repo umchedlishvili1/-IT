@@ -100,6 +100,69 @@ input[type=color]{width:100%;height:42px;padding:2px;border:1px solid var(--bd);
 @keyframes brh{0%{box-shadow:0 0 0 0 var(--pr2)}100%{box-shadow:0 0 0 14px #0000}}
 .br1.hit .btn.p{padding:11px 16px}
 @media print{#brc{display:none!important}}
+
+/* ===== დიზაინის გაუმჯობესება ===== */
+body{font-size:16px;line-height:1.5}
+.w{max-width:1040px}
+.card{border-radius:20px;padding:22px;margin-top:18px}
+h2{font-size:18px;font-weight:800;margin-bottom:14px}
+button,.btn{min-height:42px}
+.hero{padding:28px;border-radius:24px}
+.hero .lb{font-size:14px;font-weight:700}
+.nm{font-size:36px;font-weight:800}.ph{font-size:20px;font-weight:600}
+.av.lg{width:76px;height:76px;font-size:28px}
+.hero .btn{min-height:54px;font-size:17px;border-radius:14px;padding:12px 22px}
+.nx{font-size:15px}
+.brc{border:2px solid var(--pr);box-shadow:0 8px 28px color-mix(in srgb,var(--pr) 22%,transparent)}
+.brc h2{color:var(--pr)}
+.brc input{height:58px;font-size:20px;font-weight:700;border-width:2px;border-radius:14px;padding:0 16px;letter-spacing:.02em}
+.brc input::placeholder{font-weight:500;font-size:16px;letter-spacing:0}
+.brchips button{min-height:38px;padding:6px 14px;font-size:14px;border-radius:99px}
+.br1{border-radius:14px;padding:14px}
+.br1 b{font-size:18px}.br1 .m{font-size:14px;margin-top:1px}.br1 .ad{font-size:15px;margin-top:5px;font-weight:600}
+.br1 .btn.p{min-height:48px;font-size:16px;border-radius:12px;padding:10px 20px}.br1 .btn:not(.p){min-height:48px;min-width:48px;justify-content:center;font-size:18px;border-radius:12px}
+.cal{gap:7px}
+.cal .h{font-size:13px;font-weight:700;padding:6px 0;text-transform:uppercase}
+.day{min-height:98px;border-radius:12px;padding:7px;position:relative}
+.day>b{font-size:15px;font-weight:800;color:var(--tx);margin-bottom:5px}
+.wdn{display:none}.fn{display:none}
+.chip{font-size:13.5px;font-weight:700;padding:4px 8px;border-radius:8px;margin-top:3px;white-space:normal;overflow:visible;line-height:1.25}
+.day.pa{opacity:.5}
+.day.t{border:3px solid var(--pr);box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 18%,transparent)}
+.day.t>b::after{content:" · დღეს";font-size:11px;font-weight:700;color:var(--pr)}
+.day.we>b{color:#dc2626}
+@media(prefers-color-scheme:dark){.day.we>b{color:#f87171}}
+@media(max-width:640px){
+  body{font-size:16px}
+  .w{padding:0 12px 48px}
+  header{position:static;margin:0 -12px;padding:10px 12px}
+  h1{font-size:18px}
+  .card{padding:14px;border-radius:18px;margin-top:14px}
+  .hero{padding:20px 18px;border-radius:22px;margin-top:12px}
+  .nm{font-size:28px}.ph{font-size:19px}.av.lg{width:62px;height:62px;font-size:23px}
+  .duty{gap:12px}.duty .in{min-width:0;flex:1 1 150px}
+  .duty .bar{width:100%;flex-wrap:nowrap}
+  .hero .btn{flex:1;justify-content:center;min-height:56px;font-size:18px;padding:12px 10px}
+  .brc input{height:60px;font-size:22px}
+  .brchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-right:-14px;padding-right:14px;scrollbar-width:none}
+  .brchips::-webkit-scrollbar{display:none}.brchips button{flex:none}
+  .br1{flex-direction:column;align-items:stretch;gap:10px}.br1 .in{min-width:0}
+  .br1 .bt{width:100%}.br1 .bt .btn.p{flex:1;justify-content:center;min-height:54px;font-size:18px}
+  /* კალენდარი მობილურზე — სია */
+  .cal{grid-template-columns:1fr;gap:7px}
+  .cal .h,.day.o{display:none}
+  .day{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:58px;padding:9px 12px;font-size:16px;border-radius:14px}
+  .day>b{margin:0;min-width:34px;text-align:center;font-size:24px;line-height:1;color:var(--tx)}
+  .day.t>b::after{content:"დღეს";display:block;font-size:10px;margin-top:3px;color:var(--pr)}
+  .wdn{display:block;width:36px;font-size:14px;font-weight:700;color:var(--mu)}
+  .day.we .wdn{color:#dc2626}
+  .sn{display:none}.fn{display:inline}
+  .chip{flex:1 1 150px;font-size:17px;padding:9px 12px;border-radius:10px;margin:0;white-space:normal;overflow:visible;line-height:1.3}
+  .day.t{border-width:3px}
+  .day.pa{opacity:.45;min-height:46px;padding:6px 12px}
+  .day.pa>b{font-size:19px}.day.pa .chip{font-size:15px;padding:6px 10px}
+  .dr{grid-template-columns:1fr auto}
+}
 </style></head><body><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
 <script>
 const DEFAULT={"employees":[{"id":"e1","name":"შალვა გაგნიძე","phone":"551770200"},{"id":"e2","name":"გუგა ბალანჩივაძე","phone":"577978792"},{"id":"e3","name":"აკო ყალიჩავა","phone":"551688899"},{"id":"e4","name":"გიორგი ბოჭორიშვილი","phone":"591927831"},{"id":"e5","name":"გიორგი ლომიძე","phone":"555558222"},{"id":"e6","name":"ზაზა დემეტრაშვილი","phone":"591111887"},{"id":"e7","name":"ალექსანდრე ტუხაშვილი","phone":"595391916"},{"id":"e8","name":"ვასო გოგალაძე","phone":"557949827"},{"id":"e9","name":"გიორგი ტარყაშვილი","phone":""}],"schedule":{"2026-12-01":["e8"],"2026-12-02":["e3"],"2026-12-03":["e4"],"2026-12-04":["e5"],"2026-12-05":["e2"],"2026-12-06":["e7"],"2026-12-07":["e9"],"2026-12-08":["e3"],"2026-12-09":["e6"],"2026-12-10":["e8"],"2026-12-11":["e1"],"2026-12-12":["e4"],"2026-12-13":["e5"],"2026-12-14":["e2"],"2026-12-15":["e7"],"2026-12-16":["e9"],"2026-12-17":["e1"],"2026-12-18":["e6"],"2026-12-19":["e8"],"2026-12-20":["e1"],"2026-12-21":["e4"],"2026-12-22":["e5"],"2026-12-23":["e2"],"2026-12-24":["e7"],"2026-12-25":["e9"],"2026-12-26":["e3"],"2026-12-27":["e6"],"2026-12-28":["e8"],"2026-12-29":["e1"],"2026-12-30":["e4"],"2026-12-31":["e9"],"2027-01-01":["e9"],"2027-01-02":["e8"],"2027-01-03":["e3"],"2027-01-04":["e7"],"2027-01-05":["e6"],"2027-01-06":["e8"],"2027-01-07":["e1"],"2027-01-08":["e4"],"2027-01-09":["e5"],"2027-01-10":["e2"],"2027-01-11":["e7"],"2027-01-12":["e9"],"2027-01-13":["e3"],"2027-01-14":["e6"],"2027-01-15":["e8"],"2027-01-16":["e1"],"2027-01-17":["e4"],"2027-01-18":["e5"],"2027-01-19":["e6"],"2027-01-20":["e7"],"2027-01-21":["e9"],"2027-01-22":["e3"],"2027-01-23":["e6"],"2027-01-24":["e8"],"2027-01-25":["e1"],"2027-01-26":["e4"],"2027-01-27":["e5"],"2027-01-28":["e2"],"2027-01-29":["e7"],"2027-01-30":["e9"],"2027-01-31":["e3"],"2027-02-01":["e6"],"2027-02-02":["e8"],"2027-02-03":["e1"],"2027-02-04":["e4"],"2027-02-05":["e5"],"2027-02-06":["e2"],"2027-02-07":["e7"],"2027-02-08":["e9"],"2027-02-09":["e3"],"2027-02-10":["e6"],"2027-02-11":["e8"],"2027-02-12":["e1"],"2027-02-13":["e4"],"2027-02-14":["e5"],"2027-02-15":["e2"],"2027-02-16":["e7"],"2027-02-17":["e9"],"2027-02-18":["e3"],"2027-02-19":["e6"],"2027-02-20":["e8"],"2027-02-21":["e1"],"2027-02-22":["e4"],"2027-02-23":["e5"],"2027-02-24":["e2"],"2027-02-25":["e7"],"2027-02-26":["e9"],"2027-02-27":["e3"],"2027-02-28":["e6"],"2027-03-01":["e8"],"2027-03-02":["e1"],"2027-03-03":["e4"],"2027-03-04":["e5"],"2027-03-05":["e2"],"2027-03-06":["e7"],"2027-03-07":["e9"],"2027-03-08":["e3"],"2027-03-09":["e6"],"2027-03-10":["e8"],"2027-03-11":["e1"],"2027-03-12":["e4"],"2027-03-13":["e5"],"2027-03-14":["e2"],"2027-03-15":["e7"],"2027-03-16":["e9"],"2027-03-17":["e3"],"2027-03-18":["e6"],"2027-03-19":["e8"],"2027-03-20":["e1"],"2027-03-21":["e4"],"2027-03-22":["e5"],"2027-03-23":["e2"],"2027-03-24":["e7"],"2027-03-25":["e9"],"2027-03-26":["e3"],"2027-03-27":["e6"],"2027-03-28":["e8"],"2027-03-29":["e1"],"2027-03-30":["e4"],"2027-03-31":["e5"],"2027-04-01":["e2"],"2027-04-02":["e7"],"2027-04-03":["e9"],"2027-04-04":["e3"],"2027-04-05":["e6"],"2027-04-06":["e8"],"2027-04-07":["e1"],"2027-04-08":["e4"],"2027-04-09":["e5"],"2027-04-10":["e2"],"2027-04-11":["e7"],"2027-04-12":["e9"],"2027-04-13":["e3"],"2027-04-14":["e6"],"2027-04-15":["e8"],"2027-04-16":["e1"],"2027-04-17":["e4"],"2027-04-18":["e5"],"2027-04-19":["e2"],"2027-04-20":["e7"],"2027-04-21":["e9"],"2027-04-22":["e3"],"2027-04-23":["e6"],"2027-04-24":["e8"],"2027-04-25":["e1"],"2027-04-26":["e4"],"2027-04-27":["e5"],"2027-04-28":["e2"],"2027-04-29":["e7"],"2027-04-30":["e9"],"2027-06-01":["e4"],"2027-06-02":["e5"],"2027-06-03":["e2"],"2027-06-04":["e7"],"2027-06-05":["e9"],"2027-06-06":["e3"],"2027-06-07":["e6"],"2027-06-08":["e8"],"2027-06-09":["e1"],"2027-06-10":["e4"],"2027-06-11":["e5"],"2027-06-12":["e2"],"2027-06-13":["e7"],"2027-06-14":["e9"],"2027-06-15":["e3"],"2027-06-16":["e6"],"2027-06-17":["e8"],"2027-06-18":["e1"],"2027-06-19":["e4"],"2027-06-20":["e5"],"2027-06-21":["e2"],"2027-06-22":["e7"],"2027-06-23":["e9"],"2027-06-24":["e3"],"2027-06-25":["e6"],"2027-06-26":["e8"],"2027-06-27":["e1"],"2027-06-28":["e4"],"2027-06-29":["e5"],"2027-06-30":["e2"]}};
@@ -112,7 +175,7 @@ const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
 let monthSet=0,pvm=0,visMode=false;const VER="v11.1";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
-  delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
+  delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];s.layout=s.layout.filter(x=>x!=="up");if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
 function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const emp=id=>D.employees.find(e=>e.id===id),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -271,7 +334,7 @@ function calHTML(){
   h+=`<div class="cal">`+WD.map(w=>`<div class="h">${w}</div>`).join("")+`<div class="day o"></div>`.repeat(off);
   for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),l=(D.schedule[k]||[]).map(emp).filter(Boolean),c=(off+d-1)%7;
     if(lk&&!okD(new Date(y,m,d))){h+=`<div class="day o"></div>`;continue}
-    h+=`<div class="day${c>4?" we":""}${k===ti?" t":""}${swap===k?" sel":""}${admin&&visOn()&&inVis(new Date(y,m,d))?" vs":""}" ${admin?`onclick="pick('${k}')"`:""}><b>${d}</b>${l.map(e=>`<span class="chip" style="--h:${hue(e.id)}" title="${esc(e.name)}" onclick="if(!swapMode){event.stopPropagation();who('${e.id}')}">${esc(shortN(e.name))}</span>`).join("")}</div>`}
+    h+=`<div class="day${c>4?" we":""}${k<ti?" pa":""}${k===ti?" t":""}${swap===k?" sel":""}${admin&&visOn()&&inVis(new Date(y,m,d))?" vs":""}" ${admin?`onclick="pick('${k}')"`:""}><b>${d}</b><small class="wdn">${WD[c]}</small>${l.map(e=>`<span class="chip" style="--h:${hue(e.id)}" title="${esc(e.name)}" onclick="if(!swapMode){event.stopPropagation();who('${e.id}')}"><span class="sn">${esc(shortN(e.name))}</span><span class="fn">${esc(e.name)}</span></span>`).join("")}</div>`}
   return h+`</div></div>`;
 }
 function empHTML(){
