@@ -102,6 +102,10 @@ input[type=color]{width:100%;height:42px;padding:2px;border:1px solid var(--bd);
 @media print{#brc{display:none!important}}
 
 /* ===== დიზაინის გაუმჯობესება ===== */
+#ts{max-width:90vw;text-align:center;white-space:normal}
+.br1 .btn.g{min-height:48px;font-size:16px;border-radius:12px;padding:10px 18px}
+.br1 .bt .btn{white-space:nowrap}
+@media(max-width:640px){.br1 .bt{gap:6px}.br1 .bt .btn.p,.br1 .bt .btn.g{font-size:16px;padding:10px 6px}}
 body{font-size:16px;line-height:1.5}
 .w{max-width:1040px}
 .card{border-radius:20px;padding:22px;margin-top:18px}
@@ -147,7 +151,7 @@ button,.btn{min-height:42px}
   .brchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-right:-14px;padding-right:14px;scrollbar-width:none}
   .brchips::-webkit-scrollbar{display:none}.brchips button{flex:none}
   .br1{flex-direction:column;align-items:stretch;gap:10px}.br1 .in{min-width:0}
-  .br1 .bt{width:100%}.br1 .bt .btn.p{flex:1;justify-content:center;min-height:54px;font-size:18px}
+  .br1 .bt{width:100%}.br1 .bt .btn.p,.br1 .bt .btn.g{flex:1;justify-content:center;min-height:54px;font-size:18px}
   /* კალენდარი მობილურზე — სია */
   .cal{grid-template-columns:1fr;gap:7px}
   .cal .h,.day.o{display:none}
@@ -249,6 +253,7 @@ function brFind(){
     return{list:L.filter(r=>r[1]!=null&&String(r[1]).startsWith(t)).slice(0,30),exact:false}}
   const n=brK(t);
   return{list:L.filter(r=>brK(r[0]+(r[1]??"")+r[2]+r[3]).includes(n)).slice(0,30),exact:false}}
+const brDial=r=>(r[1]!=null&&(r[0]==="დეპო"||r[0]==="ჯიპისი"))?(r[0]==="დეპო"?"4":"5")+String(r[1]).padStart(3,"0"):"";
 const brQry=a=>encodeURIComponent(a+", საქართველო");
 const brDir=r=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+brQry(r[3]);
 const brMap=r=>"https://www.google.com/maps/search/?api=1&query="+brQry(r[3]);
@@ -258,7 +263,14 @@ function brOut(){
   if(!brQ.trim())return h+`<p class="note" style="margin:10px 0 0">ჩაწერე ფილიალის ნომერი (ან სახელი/მისამართი). ერთი და იგივე ნომერი რამდენიმე ბრენდს შეიძლება ჰქონდეს — საჭიროების შემთხვევაში აირჩიე ბრენდი.</p>`;
   const {list,exact}=brFind();
   if(!list.length)return h+`<p class="note" style="margin:10px 0 0">ვერაფერი მოიძებნა${brBr?` ბრენდში „${esc(brBr)}“`:""}.</p>`;
-  return h+`<div class="brl">`+list.map(r=>`<div class="br1${exact?" hit":""}"><div class="in"><b>${esc(r[0])}${r[1]!=null?" "+r[1]:""}</b>${r[2]?`<div class="m">${esc(r[2])}</div>`:""}<div class="ad">📍 ${esc(r[3])}</div></div><div class="bt"><a class="btn p" target="_blank" rel="noopener" href="${brDir(r)}">🧭 გზა</a><a class="btn" target="_blank" rel="noopener" href="${brMap(r)}" title="რუკაზე ნახვა">🗺</a></div></div>`).join("")+`</div>`}
+  return h+`<div class="brl">`+list.map(r=>`<div class="br1${exact?" hit":""}"><div class="in"><b>${esc(r[0])}${r[1]!=null?" "+r[1]:""}</b>${r[2]?`<div class="m">${esc(r[2])}</div>`:""}<div class="ad">📍 ${esc(r[3])}</div></div><div class="bt"><a class="btn p" target="_blank" rel="noopener" href="${brDir(r)}">🧭 გზა</a>${brDial(r)?`<a class="btn g brcall" data-num="0322911900,${brDial(r)}" href="tel:0322911900,${brDial(r)}">📞 დარეკვა</a>`:""}<a class="btn" target="_blank" rel="noopener" href="${brMap(r)}" title="რუკაზე ნახვა">🗺</a></div></div>`).join("")+`</div>`}
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("a.brcall");if(!a)return;
+  const n=a.dataset.num,t=$("#ts");
+  try{navigator.clipboard.writeText(n)}catch(_){}
+  let left=false;const mk=()=>{left=true};
+  window.addEventListener("blur",mk,{once:true});document.addEventListener("visibilitychange",mk,{once:true});
+  setTimeout(()=>{if(!left){t.textContent="თუ დარეკვა არ დაიწყო, ნომერი დაკოპირებულია: "+n;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),6000)}},900)});
 function brUpd(){const o=$("#brout");if(o)o.innerHTML=brOut()}
 function brIn(v){brQ=v;brUpd()}
 function brSet(b){brBr=b;try{localStorage.setItem("br_brand",b)}catch(e){}brUpd()}
