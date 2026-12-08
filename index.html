@@ -745,7 +745,7 @@ try{WXL=JSON.parse(localStorage.getItem("wx_loc"))}catch(e){}
 const wxSave=()=>{try{localStorage.setItem("wx_loc",JSON.stringify(WXL))}catch(e){}};
 function wxChip(){if(WXD&&WXL){const c=WXD.current;return`<span class="wxi">${wxI(c.weather_code,c.is_day)}</span><b>${Math.round(c.temperature_2m)}°</b><span class="wxn">${esc(WXL.name||"")}</span>`}
   return WXS?`<span class="wxi">🌡</span><span class="wxn">ამინდი</span>`:`<span class="wxi">⏳</span>`}
-function wxUpd(){const e=$("#wxc");if(e)e.innerHTML=wxChip();if(wxDlg)wxFill()}
+function wxUpd(){const e=$("#wxc");if(e)e.innerHTML=wxChip();if(wxDlg)wxFill();if(window.fxSync)window.fxSync()}
 function geo(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("no geo"));navigator.geolocation.getCurrentPosition(p=>res(p.coords),rej,{enableHighAccuracy:true,timeout:12000,maximumAge:300000})})}
 async function revName(la,lo){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=ka`);const j=await r.json();return j.city||j.locality||j.principalSubdivision||""}catch(e){return""}}
 async function wxInit(){
@@ -807,6 +807,39 @@ async function gateGo(){const u=$("#gu").value.trim().toLowerCase(),p=$("#gp").v
     document.body.classList.remove("lock");$("#gp").value="";wxInit()}
   else{e.textContent="იუზერი ან პაროლი არასწორია";$("#gp").value="";$("#gp").focus()}}
 if(!gateOpen)setTimeout(()=>{const g=$("#gu");g&&g.focus()},50);
+/* ===== ამინდის ფონი: წვიმა / თოვლი ===== */
+(function(){
+  const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let off=false;try{off=localStorage.getItem("fx_off")==="1"}catch(e){}
+  const q=new URLSearchParams(location.search).get("fx");
+  if(q==="off"){off=true;try{localStorage.setItem("fx_off","1")}catch(e){}}
+  if(q==="on"){off=false;try{localStorage.removeItem("fx_off")}catch(e){}}
+  const cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");
+  cv.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5";
+  document.body.appendChild(cv);const g=cv.getContext("2d");
+  let W=0,H=0,P=[],mode="",raf=0;
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+  const dark=()=>(document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark";
+  const mk=()=>mode==="snow"?{x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.6+Math.random()*1.2,d:Math.random()*6.28}:{x:Math.random()*W,y:Math.random()*H,l:10+Math.random()*14,v:9+Math.random()*7};
+  function loop(){
+    raf=requestAnimationFrame(loop);if(document.hidden)return;
+    g.clearRect(0,0,W,H);const d=dark();
+    if(mode==="snow"){g.fillStyle=d?"rgba(255,255,255,.85)":"rgba(110,140,185,.75)";
+      for(const p of P){p.y+=p.v;p.d+=.02;p.x+=Math.sin(p.d)*.6;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}if(p.x>W+5)p.x=-5;if(p.x<-5)p.x=W+5;g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()}}
+    else{g.strokeStyle=d?"rgba(175,205,245,.55)":"rgba(70,110,170,.45)";g.lineWidth=1;g.beginPath();
+      for(const p of P){g.moveTo(p.x,p.y);g.lineTo(p.x-p.l*.18,p.y+p.l);p.y+=p.v;p.x-=p.v*.18;if(p.y>H){p.y=-p.l;p.x=Math.random()*(W+60)}}g.stroke()}}
+  function set(m){
+    if(off||rm)m="";
+    if(m===mode)return;mode=m;cancelAnimationFrame(raf);P=[];size();g.clearRect(0,0,W,H);
+    if(!m)return;const n=Math.round(Math.min(W*H/9000,160)*(m==="snow"?1:1.3));for(let i=0;i<n;i++)P.push(mk());loop()}
+  addEventListener("resize",()=>{const m=mode;mode="";set(m)});
+  const code2m=c=>((c>=71&&c<=77)||c===85||c===86)?"snow":((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)?"rain":"";
+  window.fxCode2m=code2m;
+  window.fxSet=set;
+  window.fxSync=()=>{if(q==="rain"||q==="snow")return set(q);try{const c=WXD&&WXD.current;set(c?code2m(c.weather_code):"")}catch(e){}};
+  size();if(q==="rain"||q==="snow")set(q);
+})();
+
 load();if(gateOpen)wxInit();
 setInterval(()=>{if($("#dlg").open)return;const t=iso(new Date());if(!admin){if(!pvm)load()}else if(t!==lastDay)render();lastDay=t},60000);
 </script></body></html>
