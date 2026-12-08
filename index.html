@@ -329,51 +329,54 @@ document.addEventListener("click",e=>{
 
 /* ===== ხმოვანი ძებნა (ქართული) ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,SRok=!!SR;let brRec=null,brLis=false;
-function geoNum(s){
+function geoNum(s,strict){
   s=String(s).toLowerCase().replace(/[\s,.\-]+/g,"");let v=0,used=0,m;
   const D={"ორ":2,"სამ":3,"ოთხ":4,"ხუთ":5,"ექვს":6,"შვიდ":7,"რვა":8,"ცხრა":9};
   if(m=s.match(/^(ორ|სამ|ოთხ|ხუთ|ექვს|შვიდ|რვა|ცხრა)?ას(ი)?/)){v+=(m[1]?D[m[1]]:1)*100;s=s.slice(m[0].length);used=1}
   if(m=s.match(/^(ორმოც|სამოც|ოთხმოც|ოც)(ი|და)?/)){v+={"ოც":20,"ორმოც":40,"სამოც":60,"ოთხმოც":80}[m[1]];s=s.slice(m[0].length);used=1}
   const U=[["თერთმეტ",11],["თორმეტ",12],["ცამეტ",13],["თოთხმეტ",14],["თხუთმეტ",15],["თექვსმეტ",16],["ჩვიდმეტ",17],["რვამეტ",18],["ცხრამეტ",19],["ერთ",1],["ორ",2],["სამ",3],["ოთხ",4],["ხუთ",5],["ექვს",6],["შვიდ",7],["რვა",8],["ცხრა",9],["ათ",10]];
-  for(const [w,n] of U)if(s.startsWith(w)){v+=n;used=1;break}
+  for(const [w,n] of U)if(s.startsWith(w)){v+=n;s=s.slice(w.length);used=1;break}
+  if(strict&&!/^ი?$/.test(s))return null;
   return used&&v>0?v:null}
 const BRV=[["დეპო ოპტიკა",/დეპოს?\s*ოპტიკა?/],["ჯიპისი",/ჯიპისი|ჯიპი\s*ესი|ჯი\s*პი\s*ეს(ი)?|ჯიპი|ჯპს|gps|jps/],["ლჯ",/ლჯ|ელ\s*ჯი|ლ\s+ჯ/],["TBS",/tbs|(თი|ტი)\s*ბი\s*ეს(ი)?/],["ოპტიკა",/ოპტიკა?/],["დეპო",/დეპოს?|დეპ/]];
-function brParse(t){
+function brParse(t,strict){
   const raw=String(t||"").trim();let l=raw.toLowerCase(),brand="";
   for(const [b,re] of BRV){const m=l.match(re);if(m){brand=b;l=l.replace(re,"");break}}
-  const d=l.match(/\d+/);let num=d?+d[0]:geoNum(l);
+  const d=l.match(/\d+/);let num;
+  if(d){num=(strict&&l.replace(/\d+/,"").trim()!=="")?null:+d[0]}else num=geoNum(l,strict);
   return{brand,num,raw}}
-function brApply(p){
+function brApply(p,quiet){
   const inp=$("#bri");
   if(p.brand&&brBrands().includes(p.brand))brSet(p.brand);
   if(p.num!=null){brQ=String(p.num)}else brQ=p.raw;
   if(inp)inp.value=brQ;brUpd();
   const {list}=brFind();
-  toast("🎤 გავიგე: "+(p.brand?p.brand+" ":"")+(p.num!=null?p.num:p.raw)+(list.length?"":" — ვერ ვიპოვე"))}
+  if(!quiet)toast("🎤 გავიგე: "+(p.brand?p.brand+" ":"")+(p.num!=null?p.num:p.raw)+(list.length?"":" — ვერ ვიპოვე"))}
 function brMicUI(on){brLis=on;const b=$("#brmic");if(b)b.classList.toggle("on",on)}
 const brInApp=()=>/FBAN|FBAV|FB_IAB|Instagram|Viber|Telegram|Line\/|MicroMessenger|; wv\)|WebView/i.test(navigator.userAgent);
-async function brMicHelp(){
+const brIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+async function brMicHelp(code){
   let st="უცნობია";try{const q=await navigator.permissions.query({name:"microphone"});st=({granted:"ნებადართულია ✅",denied:"დაბლოკილია ⛔",prompt:"ჯერ არ უკითხავს"})[q.state]||q.state}catch(e){}
-  const app=brInApp(),https=location.protocol==="https:"||location.hostname==="localhost";
-  $("#dlg").innerHTML=`<h2>🎤 მიკროფონი ვერ ჩაირთო</h2><p class="note">ამ საიტისთვის მიკროფონის სტატუსი: <b>${st}</b>${app?" · <b>საიტი გახსნილია ჩაშენებულ ბრაუზერში (Viber / Messenger / Telegram...)</b>":""}${https?"":" · <b>გვერდი არ არის HTTPS</b>"}</p><ol style="line-height:1.65;padding-left:20px;margin:10px 0">`+
+  const app=brInApp(),ios=brIOS(),https=location.protocol==="https:"||location.hostname==="localhost";
+  $("#dlg").innerHTML=`<h2>🎤 ხმოვანი ძებნა ვერ ჩაირთო</h2><p class="note">მიკროფონი ამ საიტზე: <b>${st}</b>${code?" · კოდი: <b>"+esc(code)+"</b>":""}${app?" · <b>საიტი ჩაშენებულ ბრაუზერშია (Viber / Messenger / Telegram...)</b>":""}${ios?" · <b>iPhone/iPad</b>":""}${https?"":" · <b>გვერდი არ არის HTTPS</b>"}</p><ol style="line-height:1.65;padding-left:20px;margin:10px 0">`+
   (app?`<li><b>გახსენი საიტი Chrome-ში.</b> Viber-ის, Telegram-ისა და Messenger-ის შიდა ბრაუზერი საიტებს მიკროფონს არ აძლევს. დააკოპირე ბმული და ჩასვი Chrome-ში (ან ⋮ → „ბრაუზერში გახსნა“).</li>`:"")+
-  `<li>Chrome-ში მისამართის წინ დააჭირე 🔒 (ან ⚙) → „ნებართვები“ → <b>მიკროფონი → დაშვება</b>, მერე გვერდი თავიდან გახსენი.</li><li>ტელეფონის პარამეტრები → აპლიკაციები → <b>Chrome → ნებართვები → მიკროფონი → დაშვება</b>.</li><li>თუ მაინც არ გამოვიდა: პარამეტრები → აპლიკაციები → <b>Google</b> → ნებართვები → მიკროფონი → დაშვება, და Play Store-ში განაახლე Google და Chrome.</li></ol><div class="bar"><button class="p" onclick="location.reload()">გვერდის განახლება</button><button onclick="$('#dlg').close();brStart()">მაინც სცადე</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  (ios?`<li><b>iPhone/iPad-ზე</b> ბრაუზერის ხმოვანი ამოცნობა ქართულს შესაძლოა საერთოდ არ უჭერდეს მხარს. გამოიყენე კლავიატურის 🎤 (თუ გაქვს) ან ჩაწერე ნომერი ხელით.</li>`:"")+
+  `<li>Chrome-ში მისამართის წინ დააჭირე 🔒 (ან ⚙) → „ნებართვები“ → <b>მიკროფონი → დაშვება</b>, მერე გვერდი თავიდან გახსენი.</li><li>ტელეფონის პარამეტრები → აპლიკაციები → <b>Chrome → ნებართვები → მიკროფონი → დაშვება</b>.</li><li>პარამეტრები → აპლიკაციები → <b>Google</b> → ნებართვები → მიკროფონი → დაშვება; Play Store-ში განაახლე Google და Chrome.</li><li><b>ალტერნატივა:</b> ძებნის ველზე დააჭირე და კლავიატურის 🎤-თი თქვი „დეპო 223“ — საიტი ამას თავადაც გაიგებს.</li></ol><div class="bar"><button class="p" onclick="location.reload()">გვერდის განახლება</button><button onclick="$('#dlg').close();brStart()">მაინც სცადე</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
   if(!$("#dlg").open)$("#dlg").showModal()}
 function brStart(){
-  const r=new SR();brRec=r;r.lang="ka-GE";r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
+  const r=new SR();brRec=r;let got=false,err="";
+  r.lang="ka-GE";r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
   r.onstart=()=>{brMicUI(true);toast("🎤 ვუსმენ… თქვი, მაგ.: „დეპო 223“ ან „ჯიპისი 19“")};
-  r.onend=()=>brMicUI(false);
-  r.onerror=e=>{brMicUI(false);if(e.error==="not-allowed"||e.error==="service-not-allowed")return brMicHelp();const E={"no-speech":"ხმა ვერ გავიგე — სცადე ისევ","language-not-supported":"ქართული ამ მოწყობილობაზე ვერ ამოიცნობა — გამოიყენე Chrome","network":"ხმის ამოსაცნობად საჭიროა ინტერნეტი","audio-capture":"მიკროფონი ვერ მოიძებნა ან სხვა აპი იყენებს"};if(e.error!=="aborted")toast(E[e.error]||"ხმოვანი ძებნა ვერ მოხერხდა ("+e.error+")")};
-  r.onresult=e=>{const res=e.results[0],alts=[];for(let i=0;i<res.length;i++)alts.push(res[i].transcript);
+  r.onend=()=>{brMicUI(false);if(!got&&!err)toast("ხმა ვერ გავიგე — სცადე ისევ (ახლოს და მკაფიოდ)")};
+  r.onerror=e=>{err=e.error||"error";brMicUI(false);if(err==="not-allowed"||err==="service-not-allowed")return brMicHelp(err);if(err==="language-not-supported")return brMicHelp(err);const E={"no-speech":"ხმა ვერ გავიგე — სცადე ისევ","network":"ხმის ამოსაცნობად საჭიროა ინტერნეტი","audio-capture":"მიკროფონი ვერ მოიძებნა ან სხვა აპი იყენებს"};if(err!=="aborted")toast(E[err]||"ხმოვანი ძებნა ვერ მოხერხდა ("+err+")")};
+  r.onresult=e=>{got=true;const res=e.results[0],alts=[];for(let i=0;i<res.length;i++)alts.push(res[i].transcript);
     let best=null;for(const a of alts){const p=brParse(a);if(p.num!=null){best=p;break}}
     brApply(best||brParse(alts[0]||""))};
-  try{r.start()}catch(e){toast("სცადე ისევ")}}
-async function brVoice(){
+  try{r.start()}catch(e){toast("სცადე ისევ");brMicUI(false)}}
+function brVoice(){
   if(!SRok)return toast("ამ ბრაუზერში ხმოვანი ძებნა არ მუშაობს — გამოიყენე Chrome");
   if(brLis&&brRec){try{brRec.stop()}catch(e){}return}
-  if(brInApp())return brMicHelp();
-  try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());await new Promise(x=>setTimeout(x,250))}}
-  catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"||e.name==="PermissionDeniedError"))return brMicHelp()}
+  if(brInApp())return brMicHelp("in-app");
   brStart()}
 function thEff(){return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}
 function thIco(){return thEff()==="dark"?"☀️":"🌙"}
@@ -381,7 +384,9 @@ function thMeta(){const m=document.querySelector('meta[name=theme-color]');if(m)
 function thTog(){const n=thEff()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("theme",n)}catch(e){}thMeta();document.querySelectorAll(".thb").forEach(b=>b.textContent=thIco())}
 document.querySelectorAll(".thb").forEach(b=>b.textContent=thIco());thMeta();
 function brUpd(){const o=$("#brout");if(o)o.innerHTML=brOut()}
-function brIn(v){brQ=v;brUpd()}
+let brTm=0;
+function brIn(v){brQ=v;brUpd();clearTimeout(brTm);
+  if(/[^\d\s]/.test(v))brTm=setTimeout(()=>{const p=brParse(brQ,true);if(p.num!=null&&(p.brand||!/\d/.test(brQ))&&(!p.brand||brBrands().includes(p.brand))&&brQ.trim()===v.trim())brApply(p,true)},900)}
 function brSet(b){brBr=b;try{localStorage.setItem("br_brand",b)}catch(e){}brUpd()}
 function brGo(){
   const {list}=brFind();
