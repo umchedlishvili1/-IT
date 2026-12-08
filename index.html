@@ -351,17 +351,30 @@ function brApply(p){
   const {list}=brFind();
   toast("🎤 გავიგე: "+(p.brand?p.brand+" ":"")+(p.num!=null?p.num:p.raw)+(list.length?"":" — ვერ ვიპოვე"))}
 function brMicUI(on){brLis=on;const b=$("#brmic");if(b)b.classList.toggle("on",on)}
-function brVoice(){
-  if(!SRok)return toast("ამ ბრაუზერში ხმოვანი ძებნა არ მუშაობს — გამოიყენე Chrome");
-  if(brLis&&brRec){try{brRec.stop()}catch(e){}return}
+const brInApp=()=>/FBAN|FBAV|FB_IAB|Instagram|Viber|Telegram|Line\/|MicroMessenger|; wv\)|WebView/i.test(navigator.userAgent);
+async function brMicHelp(){
+  let st="უცნობია";try{const q=await navigator.permissions.query({name:"microphone"});st=({granted:"ნებადართულია ✅",denied:"დაბლოკილია ⛔",prompt:"ჯერ არ უკითხავს"})[q.state]||q.state}catch(e){}
+  const app=brInApp(),https=location.protocol==="https:"||location.hostname==="localhost";
+  $("#dlg").innerHTML=`<h2>🎤 მიკროფონი ვერ ჩაირთო</h2><p class="note">ამ საიტისთვის მიკროფონის სტატუსი: <b>${st}</b>${app?" · <b>საიტი გახსნილია ჩაშენებულ ბრაუზერში (Viber / Messenger / Telegram...)</b>":""}${https?"":" · <b>გვერდი არ არის HTTPS</b>"}</p><ol style="line-height:1.65;padding-left:20px;margin:10px 0">`+
+  (app?`<li><b>გახსენი საიტი Chrome-ში.</b> Viber-ის, Telegram-ისა და Messenger-ის შიდა ბრაუზერი საიტებს მიკროფონს არ აძლევს. დააკოპირე ბმული და ჩასვი Chrome-ში (ან ⋮ → „ბრაუზერში გახსნა“).</li>`:"")+
+  `<li>Chrome-ში მისამართის წინ დააჭირე 🔒 (ან ⚙) → „ნებართვები“ → <b>მიკროფონი → დაშვება</b>, მერე გვერდი თავიდან გახსენი.</li><li>ტელეფონის პარამეტრები → აპლიკაციები → <b>Chrome → ნებართვები → მიკროფონი → დაშვება</b>.</li><li>თუ მაინც არ გამოვიდა: პარამეტრები → აპლიკაციები → <b>Google</b> → ნებართვები → მიკროფონი → დაშვება, და Play Store-ში განაახლე Google და Chrome.</li></ol><div class="bar"><button class="p" onclick="location.reload()">გვერდის განახლება</button><button onclick="$('#dlg').close();brStart()">მაინც სცადე</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  if(!$("#dlg").open)$("#dlg").showModal()}
+function brStart(){
   const r=new SR();brRec=r;r.lang="ka-GE";r.interimResults=false;r.continuous=false;r.maxAlternatives=5;
   r.onstart=()=>{brMicUI(true);toast("🎤 ვუსმენ… თქვი, მაგ.: „დეპო 223“ ან „ჯიპისი 19“")};
   r.onend=()=>brMicUI(false);
-  r.onerror=e=>{brMicUI(false);const E={"not-allowed":"მიკროფონზე წვდომა დაბლოკილია — ბრაუზერში ჩართე ნებართვა","service-not-allowed":"მიკროფონზე წვდომა დაბლოკილია — ბრაუზერში ჩართე ნებართვა","no-speech":"ხმა ვერ გავიგე — სცადე ისევ","language-not-supported":"ქართული ამ მოწყობილობაზე ვერ ამოიცნობა — გამოიყენე Chrome","network":"ხმის ამოსაცნობად საჭიროა ინტერნეტი","audio-capture":"მიკროფონი ვერ მოიძებნა"};if(e.error!=="aborted")toast(E[e.error]||"ხმოვანი ძებნა ვერ მოხერხდა")};
+  r.onerror=e=>{brMicUI(false);if(e.error==="not-allowed"||e.error==="service-not-allowed")return brMicHelp();const E={"no-speech":"ხმა ვერ გავიგე — სცადე ისევ","language-not-supported":"ქართული ამ მოწყობილობაზე ვერ ამოიცნობა — გამოიყენე Chrome","network":"ხმის ამოსაცნობად საჭიროა ინტერნეტი","audio-capture":"მიკროფონი ვერ მოიძებნა ან სხვა აპი იყენებს"};if(e.error!=="aborted")toast(E[e.error]||"ხმოვანი ძებნა ვერ მოხერხდა ("+e.error+")")};
   r.onresult=e=>{const res=e.results[0],alts=[];for(let i=0;i<res.length;i++)alts.push(res[i].transcript);
     let best=null;for(const a of alts){const p=brParse(a);if(p.num!=null){best=p;break}}
     brApply(best||brParse(alts[0]||""))};
   try{r.start()}catch(e){toast("სცადე ისევ")}}
+async function brVoice(){
+  if(!SRok)return toast("ამ ბრაუზერში ხმოვანი ძებნა არ მუშაობს — გამოიყენე Chrome");
+  if(brLis&&brRec){try{brRec.stop()}catch(e){}return}
+  if(brInApp())return brMicHelp();
+  try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());await new Promise(x=>setTimeout(x,250))}}
+  catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"||e.name==="PermissionDeniedError"))return brMicHelp()}
+  brStart()}
 function thEff(){return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}
 function thIco(){return thEff()==="dark"?"☀️":"🌙"}
 function thMeta(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=thEff()==="dark"?"#0b1118":"#0f766e"}
