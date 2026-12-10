@@ -2,58 +2,47 @@
  "employees": [
   {
    "id": "mx2u6lg4vf9k",
-   "name": "გიორგი ლომიძე",
-   "phone": "555558222"
+   "name": "გიორგი ლომიძე"
   },
   {
    "id": "mx2u6lg41hi8",
-   "name": "ვასო გოგალაძე",
-   "phone": "557949827"
+   "name": "ვასო გოგალაძე"
   },
   {
    "id": "mx2u6lg41jwj",
-   "name": "შალვა გაგნიძე",
-   "phone": "551770200"
+   "name": "შალვა გაგნიძე"
   },
   {
    "id": "mx2u6lg4mhz1",
-   "name": "აკო ყალიჩავა",
-   "phone": "591903590"
+   "name": "აკო ყალიჩავა"
   },
   {
    "id": "mx2u6lg49dch",
-   "name": "ალექსანდრე ტუხაშვილი",
-   "phone": "595391916"
+   "name": "ალექსანდრე ტუხაშვილი"
   },
   {
    "id": "mx2u6lg4iwgi",
-   "name": "ზაზა დემეტრაშვილი",
-   "phone": "591111887"
+   "name": "ზაზა დემეტრაშვილი"
   },
   {
    "id": "mx2usdkbfy4h",
-   "name": "გიორგი ტარყაშვილი",
-   "phone": "577385250"
+   "name": "გიორგი ტარყაშვილი"
   },
   {
    "id": "mx2ustvlo1wl",
-   "name": "გუგა ბალანჩივაძე",
-   "phone": "577978792"
+   "name": "გუგა ბალანჩივაძე"
   },
   {
    "id": "mx2ut71flff8",
-   "name": "გიორგი ბოჭორიშვილი",
-   "phone": "591927831"
+   "name": "გიორგი ბოჭორიშვილი"
   },
   {
    "id": "it_o",
-   "name": "გიორგი აბრამიძე",
-   "phone": "577663060"
+   "name": "გიორგი აბრამიძე"
   },
   {
    "id": "it_k",
-   "name": "კობა კოჩალიძე",
-   "phone": "599546918"
+   "name": "კობა კოჩალიძე"
   }
  ],
  "schedule": {
@@ -70,7 +59,7 @@
    "mx2u6lg4vf9k"
   ],
   "2026-12-05": [
-   "mx2ustvlo1wl"
+   "mx2u6lg4iwgi"
   ],
   "2026-12-06": [
    "mx2ut71flff8"
@@ -4842,7 +4831,7 @@
    "n": 622,
    "l": "გუდაური1",
    "a": "დუშეთი, სოფ.კაიშაურები, \"მთა ვარცლა\"",
-   "e": "mx2u6lg4vf9k"
+   "e": "x"
   },
   {
    "id": "s520",
@@ -5162,7 +5151,8 @@
    "n": 672,
    "l": "სარაჯიშვილის 23",
    "a": "თბილისი, დავით სარაჯიშვილის გამზირი 23",
-   "e": "mx2u6lg41hi8"
+   "e": "mx2u6lg4vf9k"
   }
- ]
+ ],
+ "phonesEnc": "S8iiWy2IeXJxxxNh8MlXOaxbUmLMkWxbD/rpg2caFfW9JcqT65WpirPrPm0WLRO8ofwWFqiOdwvLbbKd03BBAJKZnengvFgdIEE06hMKtmW5mGT8t3yzMDq9TkFGwYFzECDsF9gS4qtbMKnX4ZyPJUtIZArV/4o6XxiG0k7ySXUAz/AXlJ86JowiuHJdolvrHjlkGndJ5pAqjmzb3rvfix+K5J71Z64516Bg7MIJxNythl8C0A8RrvF9hJN4WWsuE5RQYAjJEbuZ830PCZ4HeiHPVOxnVkPVVvLN9OYhnVCO5/ZrZVF1KVpyqZOn8XUPKTKL35oXztn3LE2/j3chFPOHrGyp+3pXXzhtp1j/iK8="
 }
