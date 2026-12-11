@@ -59,7 +59,7 @@
    "mx2u6lg4vf9k"
   ],
   "2026-12-05": [
-   "mx2u6lg4iwgi"
+   "mx2ustvlo1wl"
   ],
   "2026-12-06": [
    "mx2ut71flff8"
@@ -635,9 +635,7 @@
    "cal"
   ],
   "vis": {
-   "months": [
-    "2026-12"
-   ],
+   "months": [],
    "weeks": [
     "2026-11-30"
    ]
@@ -4831,7 +4829,7 @@
    "n": 622,
    "l": "გუდაური1",
    "a": "დუშეთი, სოფ.კაიშაურები, \"მთა ვარცლა\"",
-   "e": "x"
+   "e": "mx2u6lg4vf9k"
   },
   {
    "id": "s520",
@@ -5154,5 +5152,5 @@
    "e": "mx2u6lg4vf9k"
   }
  ],
- "phonesEnc": "T7BpfcqC1Y2Ili4U35+EfqWeQulY3sun0rLq7Yxw1XJtQD/92NeSJGQpvSK6Oh3AzzqeMDZTP+g1bsCHqCpI+YEajKK/798W2Vuc44HLblz30GEKOy5TFWL0i3czNh4H1MXJo8NL7azmY3UsDLmau8HG5P8o5lD2HF+kddrL/AHWaX0iQGW3sC8GrrQ5hFNHuX8VNseGPef+ccuHFORwQkTK5OS8vaMp63w4sDZso8XF112jI/zVNF9emwi+MwISZP7TbBPWZjMtonnOd+Fhnhj0V/0wF4mT2SwPTz+Wn27AhtCgZMDOg/Klk6XK2jwrlgdFk7uW7owy8kEbHR1xxoycuxPJgZouTJOjsx1nBuc="
+ "phonesEnc": "AxX6F/ICB/XV55ZQ0nwjZHKROmVQRzLdqyfLfxKZP7fD9RMgOy8NyfOM6oYjAwiIp1SPAmcF6DLEDIkYfQgdtWruji4vSGNDz9hcj+JySeKvQWpAcCecO44RC3KcZ1je6ZO0ZVjIHnr2AKRQ2Sy9AvWkiSSN/epG8sEWJEJiBHOP2BjoxFJIku7acN4XQfPQb9uQrXK3rgKiHLzFDKmQVjtHp8PLdHdq0Ji7xCRxHkMonhIzhFV/MMW7c3ZgXXxooiYKKl+mR97SNyDgvWUKL8M7NNHn1F4hvgNXPz7ZeU2Exjrackgjil1GZZblYgqT2XMdzgiGzD3fr2C0iUFZq4lCpU2BH4wKXDpTvhV7XAcqCynw7ij5y9s22mzfbqGEEn8z8pSiQQQG3ePZ/kxl9Nl7bTYFfg=="
 }
