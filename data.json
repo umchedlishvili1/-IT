@@ -635,7 +635,9 @@
    "cal"
   ],
   "vis": {
-   "months": [],
+   "months": [
+    "2026-12"
+   ],
    "weeks": [
     "2026-11-30"
    ]
@@ -5152,5 +5154,5 @@
    "e": "mx2u6lg4vf9k"
   }
  ],
- "phonesEnc": "u3vJCIoUcVxygWJdgYRudLvjXGYiolde005C/7ASzK0hlOeveYl4JVAUtaFzblJy89x8RNym/VmmgaAGB20o6Hz+CzDBnL9mlCddAOINZ24qeQg6gfWgtE/5nAitqucuSd9Ukxl9ILLiz4sH8L1/kXhu32t0AwRHHRaTmCj43Z0HGl+laOtduU5tF6wAOl4E9tDVMam+GuiGC8LWoueneRhKzwsELQR2CrfnxZGkxzhfj72nvWvZ5sI0cS4T805h+ONi57f50jW6yt1wvANhmvkYgs4IUhyOcdDflQat8CPkuhZS/uG3UcFO3spp84EN9MWzsZPWdbr1G2D2cNpup+VAKegOyz+e6N8utMAscKazyH7lmSjEr9jkYoA8cac6s8dWzajiT67tzAUFcqVIhmkf4OYMjg=="
+ "phonesEnc": "1HBlkLPRbxDafDTNPx1qfSrAq7EMQzxp/Xwv7B2xSP08sH+Q0tTl2FV0KOC8FjwkjnC2cpYrAcUIu0k8cFhf82opzHtvWdGcg0TTA8MMb4sJEQWaIty4y66wgeErwOb4uJwxM6mLcD/99BGerrAGJdaGDpuzNk1O3Kh6fq9BVr7Efa2lD/1KRK5I0aJLNrN1QtUp4tGF/XuKAtBh/ZAPIIIfS2t6/rhiAgp/eOPjWj0rFzVj4kaXW+a162i+3OvXuobbosk2fJUBGse414WtNc+FdP9qomYKpWOcVPksg/TQZNefKSnTrySxCwKg2oj7eQu67ZllftGCsL11CJjyIUKKD+5Q2+oqzL/mveOx0cFTW8K/+pu3NotB5PMbyUblIDtQ4VoVxUe9a+MEFOdxhvnEiHOVSA=="
 }
