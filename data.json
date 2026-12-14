@@ -2,47 +2,58 @@
  "employees": [
   {
    "id": "mx2u6lg4vf9k",
-   "name": "გიორგი ლომიძე"
+   "name": "გიორგი ლომიძე",
+   "phone": "555558222"
   },
   {
    "id": "mx2u6lg41hi8",
-   "name": "ვასო გოგალაძე"
+   "name": "ვასო გოგალაძე",
+   "phone": "557949827"
   },
   {
    "id": "mx2u6lg41jwj",
-   "name": "შალვა გაგნიძე"
+   "name": "შალვა გაგნიძე",
+   "phone": "551770200"
   },
   {
    "id": "mx2u6lg4mhz1",
-   "name": "აკო ყალიჩავა"
+   "name": "აკო ყალიჩავა",
+   "phone": "591903590"
   },
   {
    "id": "mx2u6lg49dch",
-   "name": "ალექსანდრე ტუხაშვილი"
+   "name": "ალექსანდრე ტუხაშვილი",
+   "phone": "595391916"
   },
   {
    "id": "mx2u6lg4iwgi",
-   "name": "ზაზა დემეტრაშვილი"
+   "name": "ზაზა დემეტრაშვილი",
+   "phone": "591111887"
   },
   {
    "id": "mx2usdkbfy4h",
-   "name": "გიორგი ტარყაშვილი"
+   "name": "გიორგი ტარყაშვილი",
+   "phone": "577385250"
   },
   {
    "id": "mx2ustvlo1wl",
-   "name": "გუგა ბალანჩივაძე"
+   "name": "გუგა ბალანჩივაძე",
+   "phone": "577978792"
   },
   {
    "id": "mx2ut71flff8",
-   "name": "გიორგი ბოჭორიშვილი"
+   "name": "გიორგი ბოჭორიშვილი",
+   "phone": "591927831"
   },
   {
    "id": "it_o",
-   "name": "გიორგი აბრამიძე"
+   "name": "გიორგი აბრამიძე",
+   "phone": "577663060"
   },
   {
    "id": "it_k",
-   "name": "კობა კოჩალიძე"
+   "name": "კობა კოჩალიძე",
+   "phone": "599546918"
   }
  ],
  "schedule": {
@@ -638,7 +649,9 @@
    "months": [
     "2026-12"
    ],
-   "weeks": []
+   "weeks": [
+    "2026-11-30"
+   ]
   }
  },
  "admins": [
@@ -5149,8 +5162,7 @@
    "n": 672,
    "l": "სარაჯიშვილის 23",
    "a": "თბილისი, დავით სარაჯიშვილის გამზირი 23",
-   "e": "mx2u6lg4vf9k"
+   "e": "mx2u6lg41hi8"
   }
- ],
- "phonesEnc": "zGO4fqnpeBEJjitW2jixKNsZeq2tE3zk+Z4PGX5s2kZ3B3HnuM0XZNg8QR8PL4uBeR8VXtiHtQ48zQZwLfjKVBEQHQFfqVkenzNf3FdZU+zWX3xJogzscPOef0ekLC9hL2DHMnFRBYXitGp6WT+CkPu+t4/+BoYRNSsFYnkRCkufj9mAZo8dl5SWPLeB3xhdUh/kP9dkp4s/CuNvt6YR2qMw4B1seDhcE0Mg0zSy+glmJ//rfxLYDbxbmHYz/J74T2WU0YsD9r4Q1JeziafU5FO7NDfujdVjl+TJXPK3GKo6iw5Of2gz3YFW2vbORTH7Wn2X9cIu6pCezgDrL5NVUQzyvBtlkk6cVrPBjjlv1NVaptw1erGjJSscqKwX3YLZuplAKtgi+nSK701S4xzoEFX44qtd6Q=="
+ ]
 }
