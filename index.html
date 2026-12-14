@@ -208,9 +208,11 @@ body.lock #gate{display:flex;position:fixed;inset:0;z-index:1000;align-items:cen
 
 /* ფილიალების მართვა */
 .bmsum{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.bmsum .sm{min-height:36px}
-.bmr{display:grid;grid-template-columns:1fr minmax(170px,230px) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
-.bmr .bs{order:1;width:100%}.bmr button{order:2}.bmr .bi b{font-size:15px}
-@media(max-width:640px){.bmr{grid-template-columns:1fr auto auto}.bmr .bs{order:3;grid-column:1/-1}}
+.bmr{display:grid;grid-template-columns:1fr minmax(170px,230px) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.bmr .bs{order:1;width:100%}.bmr .bmbt{order:2;display:flex;gap:6px}.bmr .bi b{font-size:15px}
+@media(max-width:640px){.bmr{grid-template-columns:1fr auto}.bmr .bs{order:3;grid-column:1/-1}}
+.lcpin{font-size:30px;line-height:34px;text-align:center;filter:drop-shadow(0 2px 3px #0008)}
+.bmr .bmbt .g{border-color:#16a34a;color:#16a34a}
 .thg{position:fixed;top:14px;right:14px;z-index:1001;font-size:20px;min-width:46px;justify-content:center}
 .brrow{display:flex;gap:8px;align-items:stretch}.brrow input{flex:1;min-width:0}
 .mic{flex:none;width:58px;min-height:58px;font-size:24px;padding:0;justify-content:center;border-radius:14px;border:2px solid var(--pr);background:var(--card)}
@@ -341,7 +343,7 @@ function brIT(r){const e=brEmp(r);return e?`<div class="it">👤 აიტი: <
 function brItBtn(r){if(r.e==="x")return"";const e=brEmp(r);if(e&&intl(e.phone))return`<a class="btn v brcall" data-num="${brLoc(e.phone)}" href="tel:+${intl(e.phone)}">📞 დარეკვა აიტთან</a>`;return`<span class="btn v nob" aria-disabled="true">${e?(typeof phLost!=="undefined"&&phLost?"ნომრები ვერ ჩაიტვირთა — გამოდი და თავიდან შედი":"აიტს ნომერი არ აქვს"):"აიტი არ არის მიმაგრებული"}</span>`}
 const brDial=r=>(r.n!=null&&r.e!=="x"&&(r.b==="დეპო"||r.b==="ჯიპისი"))?(r.b==="დეპო"?"4":"5")+String(r.n).padStart(3,"0"):"";
 const brQry=a=>encodeURIComponent(a+", საქართველო");
-const brDir=r=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+brQry(r.a);
+const brDir=r=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+(r.la!=null&&r.lo!=null?r.la+","+r.lo:brQry(r.a));
 function brOut(){
   const bs=brBrands();
   let h=`<div class="brchips"><button class="sm ${brBr?"":"p"}" onclick="brSet('')">ყველა</button>`+bs.map(b=>`<button class="sm ${brBr===b?"p":""}" onclick="brSet(this.dataset.b)" data-b="${esc(b)}">${esc(b)}</button>`).join("")+`</div>`;
@@ -504,36 +506,123 @@ function calHTML(){
 
 /* ===== ფილიალები და აიტები (ადმინი) ===== */
 let bmQ="",bmB="",bmE="",bmN=60,bmUndo=null,bmRM="swap",bmRX="",bmRY="",bmRB2="",bmCyc=[];
+const isOwner=()=>role==="owner";
+let bmL="";
 const can=k=>role==="owner"||!!(role==="admin"&&((D.admins.find(x=>x.u===me)||{}).perms||{})[k]);
 function setPerm(i,k,v){const a=D.admins[i];a.perms=a.perms||{};a.perms[k]=!!v;save();render();toast("უფლება შეიცვალა — გამოაქვეყნე, რომ ძალაში შევიდეს")}
 const itn=id=>id==="x"?"დახურულია":id?(emp(id)?(emp(id).name||"(უსახელო)"):"?"):"აიტი არ არის";
 const eo=sel=>[["","— აიტი არ არის —"],["x","⛔ დახურულია"],...D.employees.map(e=>[e.id,e.name||"(უსახელო)"])].map(([v,t])=>`<option value="${esc(v)}" ${sel===v?"selected":""}>${esc(t)}</option>`).join("");
 function bmFiltered(){const q=bmQ.trim(),k=brK(q),num=/^\d+$/.test(q);
-  return brList().filter(r=>(!bmB||r.b===bmB)&&(!bmE||(bmE==="_"?!r.e:r.e===bmE))&&(!q||(num?(r.n!=null&&String(r.n).startsWith(q)):brK(r.b+(r.n??"")+r.l+r.a).includes(k))))
+  return brList().filter(r=>(!bmB||r.b===bmB)&&(!bmL||(bmL==="p"?r.la!=null:r.la==null))&&(!bmE||(bmE==="_"?!r.e:r.e===bmE))&&(!q||(num?(r.n!=null&&String(r.n).startsWith(q)):brK(r.b+(r.n??"")+r.l+r.a).includes(k))))
     .sort((x,y)=>x.b.localeCompare(y.b,"ka")||(x.n??1e9)-(y.n??1e9))}
 function bmSum(){const c={};let un=0,cl=0;brList().forEach(r=>{if(r.e==="x")cl++;else if(!r.e)un++;else c[r.e]=(c[r.e]||0)+1});
   const b=(v,t,n)=>`<button class="sm ${bmE===v&&v!==""||(!bmE&&v==="")?"p":""}" onclick="bmFil('${v}')">${t} · ${n}</button>`;
   return`<div class="bmsum">`+b("","ყველა",brList().length)+D.employees.map(e=>b(e.id,esc(e.name||"(უსახელო)"),c[e.id]||0)).join("")+b("_","აიტის გარეშე",un)+b("x","⛔ დახურული",cl)+`</div>`}
 function bmList(){const L=bmFiltered(),show=L.slice(0,bmN);
   if(!L.length)return`<p class="note">ვერაფერი მოიძებნა</p>`;
-  return`<div class="note" style="margin:8px 0">ნაჩვენებია ${show.length} / ${L.length}</div>`+show.map(r=>`<div class="bmr"><div class="bi"><b>${esc(r.b)}${r.n!=null?" "+r.n:""}</b> <span class="note">${esc(r.l)}</span><div class="note">📍 ${esc(r.a)}</div></div><button class="sm" onclick="bmEdit('${r.id}')" title="რედაქტირება">✎</button><button class="sm d" onclick="bmDel('${r.id}')" title="წაშლა">🗑</button><select class="bs" onchange="bmSetE('${r.id}',this.value)">${eo(r.e)}</select></div>`).join("")+(L.length>show.length?`<div class="bar" style="margin-top:10px"><button onclick="bmN+=60;bmUpd()">მეტის ჩვენება</button></div>`:"")}
+  return`<div class="note" style="margin:8px 0">ნაჩვენებია ${show.length} / ${L.length}</div>`+show.map(r=>`<div class="bmr"><div class="bi"><b>${esc(r.b)}${r.n!=null?" "+r.n:""}</b> <span class="note">${esc(r.l)}</span><div class="note">${r.la!=null?"📌":"📍"} ${esc(r.a)}</div></div><span class="bmbt">${isOwner()?`<button class="sm ${r.la!=null?"g":""}" onclick="bmLoc('${r.id}')" title="${r.la!=null?"ზუსტი წერტილი დასმულია — რედაქტირება":"ლოკაცია რუკაზე"}">📍</button>`:""}<button class="sm" onclick="bmEdit('${r.id}')" title="რედაქტირება">✎</button>${isOwner()?`<button class="sm d" onclick="bmDel('${r.id}')" title="წაშლა">🗑</button>`:""}</span><select class="bs" onchange="bmSetE('${r.id}',this.value)">${eo(r.e)}</select></div>`).join("")+(L.length>show.length?`<div class="bar" style="margin-top:10px"><button onclick="bmN+=60;bmUpd()">მეტის ჩვენება</button></div>`:"")}
 function bmUpd(){const l=$("#bml"),s=$("#bmsum");if(l)l.innerHTML=bmList();if(s)s.innerHTML=bmSum()}
 function bmFil(v){bmE=(bmE===v?"":v);bmN=60;render()}
 function bmSetE(id,v){const r=brList().find(x=>x.id===id);if(!r)return;r.e=v;save();bmUpd();toast("🏪 "+r.b+(r.n!=null?" "+r.n:"")+": "+itn(v)+" (გამოქვეყნების შემდეგ ამოქმედდება)")}
 function brmHTML(){
   const brands=[...new Set(brList().map(x=>x.b))];
-  return`<div class="card"><h2>🏪 ფილიალები და აიტები <span class="note">${brList().length} ფილიალი</span></h2><div class="bar"><button class="p" onclick="bmEdit()">+ ფილიალის დამატება</button><button onclick="bmRotDlg()">🔄 როტაცია</button>${bmUndo?`<button onclick="bmUndoGo()">↩ ბოლო როტაციის გაუქმება</button>`:""}<button onclick="dlBr()">⬇ Excel (აიტების მიხედვით)</button></div><div id="bmsum">${bmSum()}</div><div class="fm" style="margin-top:12px"><label>ძებნა (ნომერი, სახელი, მისამართი)<input value="${esc(bmQ)}" oninput="bmQ=this.value;bmN=60;bmUpd()"></label><label>ბრენდი<select onchange="bmB=this.value;bmN=60;render()"><option value="">ყველა ბრენდი</option>${brands.map(b=>`<option ${bmB===b?"selected":""}>${esc(b)}</option>`).join("")}</select></label></div><div id="bml">${bmList()}</div><p class="note">აიტის არჩევისას ფილიალის ბარათი საიტზე (ფილიალის ძებნა) ავტომატურად განახლდება: აიტის სახელი და „დარეკვა აიტთან“ ღილაკი აიღებს ნომერს „თანამშრომლებიდან“. ცვლილება სხვებს გამოქვეყნების შემდეგ გამოუჩნდება.</p></div>`}
+  return`<div class="card"><h2>🏪 ფილიალები და აიტები <span class="note">${brList().length} ფილიალი</span></h2><div class="bar">${isOwner()?`<button class="p" onclick="bmEdit()">+ ფილიალის დამატება</button>`:""}<button onclick="bmRotDlg()">🔄 როტაცია</button>${bmUndo?`<button onclick="bmUndoGo()">↩ ბოლო როტაციის გაუქმება</button>`:""}<button onclick="dlBr()">⬇ Excel (აიტების მიხედვით)</button></div><div id="bmsum">${bmSum()}</div><div class="fm" style="margin-top:12px"><label>ძებნა (ნომერი, სახელი, მისამართი)<input value="${esc(bmQ)}" oninput="bmQ=this.value;bmN=60;bmUpd()"></label><label>ბრენდი<select onchange="bmB=this.value;bmN=60;render()"><option value="">ყველა ბრენდი</option>${brands.map(b=>`<option ${bmB===b?"selected":""}>${esc(b)}</option>`).join("")}</select></label>${isOwner()?`<label>ლოკაცია<select onchange="bmL=this.value;bmN=60;render()"><option value="">ყველა</option><option value="p" ${bmL==="p"?"selected":""}>📌 ზუსტი წერტილით (${brList().filter(r=>r.la!=null).length})</option><option value="n" ${bmL==="n"?"selected":""}>📍 წერტილის გარეშე (${brList().filter(r=>r.la==null).length})</option></select></label>`:""}</div><div id="bml">${bmList()}</div><p class="note">აიტის არჩევისას ფილიალის ბარათი საიტზე (ფილიალის ძებნა) ავტომატურად განახლდება: აიტის სახელი და „დარეკვა აიტთან“ ღილაკი აიღებს ნომერს „თანამშრომლებიდან“. ცვლილება სხვებს გამოქვეყნების შემდეგ გამოუჩნდება.</p></div>`}
 function bmEdit(id){
+  if(!id&&!isOwner())return toast("ფილიალის დამატება მხოლოდ მთავარ ადმინს შეუძლია");
   const r=id?brList().find(x=>x.id===id):{b:bmB||"",n:null,l:"",a:"",e:""},brands=[...new Set(brList().map(x=>x.b))];
-  $("#dlg").innerHTML=`<h2>${id?"✎ ფილიალის რედაქტირება":"➕ ახალი ფილიალი"}</h2><div class="fm1"><label>ბრენდი (აირჩიე ან ჩაწერე ახალი)<input id="bmb" list="bmbl" value="${esc(r.b)}" autocomplete="off"><datalist id="bmbl">${brands.map(b=>`<option value="${esc(b)}">`).join("")}</datalist></label><label>ნომერი<input id="bmn" inputmode="numeric" value="${r.n??""}" placeholder="მაგ. 12"></label><label>დასახელება (მოკლე)<input id="bml2" value="${esc(r.l)}" placeholder="მაგ. ვაკე"></label><label>მისამართი (Google Maps-ისთვის)<input id="bma" value="${esc(r.a)}" placeholder="თბილისი, ... 41"></label><label>აიტი<select id="bme">${eo(r.e)}</select></label></div><div class="bar" style="margin-top:14px"><button class="p" onclick="bmSave('${id||""}')">შენახვა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  $("#dlg").innerHTML=`<h2>${id?"✎ ფილიალის რედაქტირება":"➕ ახალი ფილიალი"}</h2><div class="fm1"><label>ბრენდი (აირჩიე ან ჩაწერე ახალი)<input id="bmb" list="bmbl" value="${esc(r.b)}" autocomplete="off"><datalist id="bmbl">${brands.map(b=>`<option value="${esc(b)}">`).join("")}</datalist></label><label>ნომერი<input id="bmn" inputmode="numeric" value="${r.n??""}" placeholder="მაგ. 12"></label><label>დასახელება (მოკლე)<input id="bml2" value="${esc(r.l)}" placeholder="მაგ. ვაკე"></label><label>მისამართი (Google Maps-ისთვის)<input id="bma" value="${esc(r.a)}" placeholder="თბილისი, ... 41" ${isOwner()?"":"disabled"}></label>${isOwner()?(id?`<button type="button" class="sm" onclick="bmEditLoc('${id}')">📍 ზუსტი ლოკაცია რუკაზე / ბმულით</button>`:""):`<p class="note" style="margin:0">მისამართისა და ლოკაციის შეცვლა მხოლოდ მთავარ ადმინს შეუძლია.</p>`}<label>აიტი<select id="bme">${eo(r.e)}</select></label></div><div class="bar" style="margin-top:14px"><button class="p" onclick="bmSave('${id||""}')">შენახვა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
   $("#dlg").showModal()}
 function bmSave(id){
-  const b=$("#bmb").value.trim(),ns=$("#bmn").value.trim(),n=ns===""?null:parseInt(ns,10),l=$("#bml2").value.trim(),a=$("#bma").value.trim(),e=$("#bme").value;
+  const old=id?brList().find(x=>x.id===id):null,b=$("#bmb").value.trim(),ns=$("#bmn").value.trim(),n=ns===""?null:parseInt(ns,10),l=$("#bml2").value.trim(),a=isOwner()?$("#bma").value.trim():(old?old.a:""),e=$("#bme").value;
   if(!b)return toast("ჩაწერე ბრენდი");if(ns!==""&&!/^\d+$/.test(ns))return toast("ნომერი მხოლოდ ციფრებია");if(!a)return toast("ჩაწერე მისამართი");
   if(n!=null&&brList().some(x=>x.id!==id&&x.b===b&&x.n===n)&&!confirm(b+" "+n+" უკვე არსებობს. მაინც შევინახო?"))return;
   if(id)Object.assign(brList().find(x=>x.id===id),{b,n,l,a,e});else D.branches.push({id:uid(),b,n,l,a,e});
   save();$("#dlg").close();render();toast(id?"შენახულია":"ფილიალი დაემატა")}
-function bmDel(id){const r=brList().find(x=>x.id===id);if(!r||!confirm("წავშალო ფილიალი: "+r.b+(r.n!=null?" "+r.n:"")+"?"))return;D.branches=D.branches.filter(x=>x.id!==id);save();render();toast("წაიშალა")}
+
+/* ===== ზუსტი ლოკაცია (მხოლოდ მთავარი ადმინი) ===== */
+let LP=null,lcMap=null,lcMk=null,lcSat=null,lcBase=null,lcId="",lcLa=null,lcLo=null,lcSug="",lcWant=false;
+function loadLeaflet(){if(window.L)return Promise.resolve();if(LP)return LP;
+  LP=new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
+    const j=document.createElement("script");j.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";j.onload=res;j.onerror=()=>{LP=null;rej(new Error("leaflet"))};document.head.appendChild(j)});return LP}
+function mapParse(t){
+  t=String(t||"").trim();if(!t)return null;let m;const ok=(a,b)=>({la:+a,lo:+b});
+  if(m=t.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/))return ok(m[1],m[2]);
+  if(m=t.match(/^geo:(-?\d+\.\d+),(-?\d+\.\d+)/i))return ok(m[1],m[2]);
+  let u=t;try{u=decodeURIComponent(t.replace(/\+/g," "))}catch(e){}
+  if(m=u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/))return ok(m[1],m[2]);
+  if(m=u.match(/[?&](?:q|ll|query|destination|daddr|center|sll)=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/i))return ok(m[1],m[2]);
+  if(m=u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/))return ok(m[1],m[2]);
+  if(m=u.match(/mlat=(-?\d+\.\d+).*?mlon=(-?\d+\.\d+)/i))return ok(m[1],m[2]);
+  if(m=u.match(/#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/))return ok(m[1],m[2]);
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|share\.google/i.test(t))return{short:true};
+  if(m=u.match(/\/maps\/place\/([^\/@?]+)/))return{name:m[1].replace(/\+/g," ").trim()};
+  if(m=u.match(/[?&](?:q|query)=([^&]+)/))return{name:m[1].replace(/\+/g," ").trim()};
+  return null}
+const lcIn=(la,lo)=>la>=40.9&&la<=43.7&&lo>=40&&lo<=46.8;
+async function nom(path){const r=await fetch("https://nominatim.openstreetmap.org/"+path+"&accept-language=ka&format=jsonv2");if(!r.ok)throw new Error(r.status);return r.json()}
+function lcAddr(j){const a=j.address||{},city=a.city||a.town||a.village||a.municipality||a.county||"",road=a.road||a.pedestrian||a.footway||"",hn=a.house_number||"";
+  const st=[road,hn].filter(Boolean).join(" ");const out=[city,st||a.suburb||a.neighbourhood||""].filter(Boolean).join(", ");
+  return out||String(j.display_name||"").replace(/,\s*საქართველო\s*$/,"")}
+function lcInfo(){const e=$("#lcinfo");if(!e)return;
+  e.innerHTML=lcLa!=null?`📌 <b>${lcLa.toFixed(6)}, ${lcLo.toFixed(6)}</b>${lcIn(lcLa,lcLo)?"":` <span style="color:#dc2626">⚠ საქართველოს გარეთაა</span>`} · <a href="https://www.google.com/maps/search/?api=1&query=${lcLa},${lcLo}" target="_blank" rel="noopener">Google Maps-ში შემოწმება</a> · <a href="#" onclick="navigator.clipboard&&navigator.clipboard.writeText('${lcLa.toFixed(6)}, ${lcLo.toFixed(6)}');toast('კოორდინატები დაკოპირდა');return false">📋 კოპირება</a>`:`<span class="note">წერტილი ჯერ არ არის დასმული — დააჭირე რუკაზე, ჩასვი ბმული ან მოძებნე მისამართით.</span>`;
+  const sg=$("#lcsug");if(sg)sg.innerHTML=lcSug?(lcWant?`<div class="note" style="margin-top:6px">✔ მისამართი ავტომატურად ჩაიწერა პინიდან: <b>${esc(lcSug)}</b> — საჭიროების შემთხვევაში ზემოთ ველში შეასწორე, შემდეგ დააჭირე „შენახვა“.</div>`:`<div class="note" style="margin-top:6px">მისამართი პინის მიხედვით: <b>${esc(lcSug)}</b> <button type="button" class="sm" onclick="$('#lca').value=lcSug;toast('მისამართად ჩაიწერა — დააჭირე „შენახვა“')">✍ ჩაწერე მისამართად</button></div>`):""}
+function lcPut(){const a=$("#lca");if(a&&lcSug)a.value=lcSug}
+function lcPin(la,lo,zoom,sug,fill){
+  lcLa=la;lcLo=lo;lcWant=!!fill;
+  if(lcMap){if(!lcMk){lcMk=L.marker([la,lo],{draggable:true,icon:L.divIcon({className:"lcpin",html:"📍",iconSize:[34,34],iconAnchor:[17,32]})}).addTo(lcMap);lcMk.on("dragend",()=>{const q=lcMk.getLatLng();lcPin(q.lat,q.lng,0,"",1)})}else lcMk.setLatLng([la,lo]);
+    if(zoom)lcMap.setView([la,lo],zoom)}
+  lcSug=sug||"";if(lcWant&&lcSug)lcPut();lcInfo();if(!sug)lcRev()}
+async function lcRev(){const la=lcLa,lo=lcLo;try{const j=await nom("reverse?lat="+la+"&lon="+lo+"&zoom=18&addressdetails=1");if(la===lcLa&&lo===lcLo&&j){lcSug=lcAddr(j);if(lcWant)lcPut();lcInfo()}}catch(e){}}
+async function lcSearch(auto){const q=($("#lca").value||"").trim(),R=$("#lcres");if(!R)return;if(q.length<3){if(!auto)toast("ჩაწერე მისამართი");return}
+  R.innerHTML=`<span class="note">ვეძებ…</span>`;
+  try{const res=await nom("search?limit=6&countrycodes=ge&addressdetails=1&q="+encodeURIComponent(q));
+    window.__lcr=res;R.innerHTML=res.length?`<div class="note" style="margin-bottom:4px">აირჩიე შედეგი (შემდეგ საჭიროებისას პინი გადაწიე):</div>`+res.map((x,i)=>`<button type="button" class="sm" style="display:block;width:100%;text-align:left;margin-top:4px" onclick="lcPick(${i})">📍 ${esc(String(x.display_name).replace(/,\s*საქართველო\s*$/,"").slice(0,90))}</button>`).join(""):`<span class="note">ამ მისამართით ვერაფერი ვიპოვე — დააჭირე რუკაზე ზუსტ ადგილას ან ჩასვი გაზიარებული ბმული.</span>`}
+  catch(e){R.innerHTML=`<span class="note">ძებნა ვერ მოხერხდა (ინტერნეტი?)</span>`}}
+function lcPick(i){const x=window.__lcr[i];if(!x)return;lcPin(+x.lat,+x.lon,18,lcAddr(x),1)}
+async function lcResolve(u){
+  /* მოკლე ბმული (maps.app.goo.gl) ბრაუზერში პირდაპირ არ იხსნება — ვცდილობთ ღია გადამისამართების სერვისით (მხოლოდ ჩასმული ბმული იგზავნება) */
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
+  try{const r=await fetch("https://api.allorigins.win/get?url="+encodeURIComponent(u),{signal:ac.signal});if(!r.ok)return null;
+    const j=await r.json(),p=mapParse((j.status&&j.status.url)||"");if(p&&p.la!=null)return p;
+    const c=String(j.contents||"");let m;
+    const hit=(a,b)=>lcIn(+a,+b)?{la:+a,lo:+b}:null;
+    if(m=c.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/))if(m=hit(m[1],m[2]))return m;
+    if(m=c.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/))if(m=hit(m[1],m[2]))return m;
+    if(m=c.match(/(?:center|ll|q)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/))if(m=hit(m[1],m[2]))return m;
+    return p&&p.name?p:null}
+  catch(e){return null}finally{clearTimeout(tm)}}
+async function lcLink(){const raw=($("#lcl").value||"").trim(),mu=raw.match(/https?:\/\/\S+/),v=mu?mu[0]:raw;if(!v)return;
+  let p=mapParse(v);
+  if(!p)return toast("ბმულიდან კოორდინატი ვერ ამოვიღე");
+  if(p.short){toast("მოკლე ბმულს ვხსნი…");p=await lcResolve(v);
+    if(!p)return alert("მოკლე ბმულის გახსნა ვერ მოხერხდა.\n\nGoogle Maps-ში გახსენი ეს ლოკაცია, გრძელად დააჭირე ადგილს და ზემოთ გამოჩენილი კოორდინატები (მაგ. 41.7151, 44.8271) დააკოპირე აქ, ან გრძელი ბმული ჩასვი ბრაუზერის მისამართის ზოლიდან.")}
+  if(p.name){$("#lca").value=p.name;toast("ბმულში მხოლოდ დასახელებაა — ვეძებ რუკაზე");return lcSearch()}
+  lcPin(p.la,p.lo,18,"",1);toast("📌 წერტილი დაისვა ბმულიდან — მისამართი შეივსება ავტომატურად")}
+function lcGeo(){if(!navigator.geolocation)return toast("ამ ბრაუზერში ლოკაცია არ არის");toast("ვადგენ ადგილმდებარეობას…");navigator.geolocation.getCurrentPosition(q=>lcPin(q.coords.latitude,q.coords.longitude,19,"",1),()=>toast("ლოკაციაზე წვდომა ვერ მოხერხდა"),{enableHighAccuracy:true,timeout:15000})}
+function lcClear(){lcLa=lcLo=null;lcSug="";lcWant=false;if(lcMk&&lcMap){lcMap.removeLayer(lcMk);lcMk=null}lcInfo();toast("წერტილი მოიხსნა (შენახვის შემდეგ ფილიალი ისევ მისამართით იმუშავებს)")}
+function lcSatTg(){if(!lcMap)return;if(lcMap.hasLayer(lcSat)){lcMap.removeLayer(lcSat);lcBase.addTo(lcMap)}else{lcMap.removeLayer(lcBase);lcSat.addTo(lcMap)}}
+function bmEditLoc(id){$("#dlg").close();bmLoc(id)}
+async function bmLoc(id){
+  if(!isOwner())return toast("ლოკაციის დაყენება მხოლოდ მთავარ ადმინს შეუძლია");
+  const r=brList().find(x=>x.id===id);if(!r)return;lcId=id;lcLa=r.la!=null?r.la:null;lcLo=r.lo!=null?r.lo:null;lcSug="";lcWant=false;
+  const d=$("#dlg");d.style.width="min(680px,96vw)";
+  d.innerHTML=`<h2>📍 ${esc(r.b)}${r.n!=null?" "+r.n:""} <span class="note">${esc(r.l)}</span></h2><div class="fm1"><label>მისამართი (ეს ჩაიწერება ფილიალის მისამართად)<input id="lca" value="${esc(r.a)}" onkeydown="if(event.key==='Enter'){event.preventDefault();lcSearch()}"></label></div><div class="bar" style="margin-top:8px"><button type="button" class="sm" onclick="lcSearch()">🔎 მისამართით ძებნა რუკაზე</button><button type="button" class="sm" onclick="lcGeo()">📱 ჩემი ადგილმდებარეობა</button><button type="button" class="sm" onclick="lcSatTg()">🛰 სატელიტი / რუკა</button><button type="button" class="sm d" onclick="lcClear()">🗑 წერტილის მოხსნა</button></div><div id="lcres" style="margin-top:6px"></div><div class="fm1" style="margin-top:10px"><label>გაზიარებული ბმული ან კოორდინატები (Google Maps / Apple / OSM)<input id="lcl" placeholder="ჩასვი გაზიარებული ბმული ან კოორდინატები (მაგ. 41.7151, 44.8271)" onpaste="setTimeout(lcLink,60)" onkeydown="if(event.key==='Enter'){event.preventDefault();lcLink()}"></label></div><div class="bar" style="margin-top:6px"><button type="button" class="sm" onclick="lcLink()">🔗 ბმულის გამოყენება</button></div><div id="lcmap" style="height:340px;margin-top:10px;border-radius:12px;border:1px solid var(--bd);overflow:hidden;background:var(--bg)"></div><div id="lcinfo" style="margin-top:8px;font-size:14px"></div><div id="lcsug"></div><div class="bar" style="margin-top:14px"><button class="p" onclick="lcSave()">შენახვა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  d.showModal();lcInfo();
+  try{await loadLeaflet()}catch(e){$("#lcmap").innerHTML=`<p class="note" style="padding:14px">რუკის ჩატვირთვა ვერ მოხერხდა (ინტერნეტი?). ბმულით ან კოორდინატებით მაინც შეგიძლია წერტილის დაყენება.</p>`;return}
+  if(lcMap){try{lcMap.remove()}catch(e){}lcMap=null;lcMk=null}
+  const has=lcLa!=null;
+  lcMap=L.map("lcmap",{zoomControl:true}).setView(has?[lcLa,lcLo]:[41.7151,44.8271],has?18:12);
+  lcBase=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(lcMap);
+  lcSat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri"});
+  lcMap.on("click",e=>lcPin(e.latlng.lat,e.latlng.lng,0,"",1));
+  if(has)lcPin(lcLa,lcLo,0,"");else lcSearch(true);
+  setTimeout(()=>lcMap&&lcMap.invalidateSize(),150)}
+function lcSave(){
+  const r=brList().find(x=>x.id===lcId),a=($("#lca").value||"").trim();if(!r)return;
+  if(!a)return toast("მისამართი ცარიელია");
+  r.a=a;if(lcLa!=null){r.la=+lcLa.toFixed(6);r.lo=+lcLo.toFixed(6)}else{delete r.la;delete r.lo}
+  save();try{lcMap&&lcMap.remove()}catch(e){}lcMap=null;lcMk=null;$("#dlg").close();render();toast("📌 ლოკაცია შენახულია (გამოქვეყნების შემდეგ ამოქმედდება)")}
+function bmDel(id){if(!isOwner())return toast("წაშლა მხოლოდ მთავარ ადმინს შეუძლია");const r=brList().find(x=>x.id===id);if(!r||!confirm("წავშალო ფილიალი: "+r.b+(r.n!=null?" "+r.n:"")+"?"))return;D.branches=D.branches.filter(x=>x.id!==id);save();render();toast("წაიშალა")}
 function bmRotDlg(){
   const brands=[...new Set(brList().map(x=>x.b))],cnt=id=>brList().filter(r=>r.e===id&&(!bmRB2||r.b===bmRB2)).length,nm=id=>esc(emp(id)?emp(id).name:"?");
   const sel=(v,f)=>`<select onchange="${f}=this.value;bmRotDlg()"><option value="">— აირჩიე —</option>${D.employees.map(e=>`<option value="${e.id}" ${v===e.id?"selected":""}>${esc(e.name||"(უსახელო)")}</option>`).join("")}</select>`;
@@ -556,9 +645,9 @@ function bmRotGo(){
   save();$("#dlg").close();render();toast("🔄 როტაცია შესრულდა — "+aff.length+" ფილიალი")}
 function bmUndoGo(){if(!bmUndo)return;bmUndo.forEach(([id,e])=>{const r=brList().find(x=>x.id===id);if(r)r.e=e});bmUndo=null;save();render();toast("↩ როტაცია გაუქმდა")}
 function dlBr(){
-  const wb=XLSX.utils.book_new(),row=r=>{const e=brEmp(r);return[r.b+(r.n!=null?" "+r.n:""),r.l,r.a,r.e==="x"?"დახურულია":(e?e.name:""),e?e.phone:""]},H=["ფილიალი","დასახელება","მისამართი","აიტი","აიტის ტელეფონი"];
+  const wb=XLSX.utils.book_new(),row=r=>{const e=brEmp(r);return[r.b+(r.n!=null?" "+r.n:""),r.l,r.a,r.e==="x"?"დახურულია":(e?e.name:""),e?e.phone:"",r.la!=null?r.la+", "+r.lo:""]},H=["ფილიალი","დასახელება","მისამართი","აიტი","აიტის ტელეფონი","კოორდინატები"];
   const srt=[...brList()].sort((x,y)=>x.b.localeCompare(y.b,"ka")||(x.n??1e9)-(y.n??1e9));
-  const add=(name,rows)=>{const ws=XLSX.utils.aoa_to_sheet([H,...rows]);ws["!cols"]=[{wch:18},{wch:30},{wch:50},{wch:24},{wch:16}];XLSX.utils.book_append_sheet(wb,ws,name)};
+  const add=(name,rows)=>{const ws=XLSX.utils.aoa_to_sheet([H,...rows]);ws["!cols"]=[{wch:18},{wch:30},{wch:50},{wch:24},{wch:16},{wch:22}];XLSX.utils.book_append_sheet(wb,ws,name)};
   add("ყველა ფილიალი",srt.map(row));const used=new Set(["ყველა ფილიალი"]);
   D.employees.forEach(e=>{const rs=srt.filter(r=>r.e===e.id);if(!rs.length)return;let n=(e.name||"აიტი").replace(/[\\\/?*\[\]:]/g,"").slice(0,28),k=2,b=n;while(used.has(n))n=b.slice(0,26)+" "+k++;used.add(n);add(n,rs.map(row))});
   XLSX.writeFile(wb,"filialebi-aitebi.xlsx");toast("Excel ჩამოიტვირთა")}
@@ -729,7 +818,7 @@ function diffLines(a,b){const L=[],fd=k=>{const d=new Date(k+"T12:00");return d.
   aa.forEach(x=>{if(!ab.find(y=>y.u===x.u))L.push("🔑 ადმინი წაიშალა: "+x.u)});
   if(JSON.stringify(a.owner||null)!==JSON.stringify(b.owner||null))L.push("🔒 პაროლი შეიცვალა: "+OWNER+" (მთავარი ადმინი)");
   {const xa=a.branches||[],xb=b.branches||[],itl=(o,id)=>id==="x"?"დახურულია":id?en(o,id):"—",bl=x=>x.b+(x.n!=null?" "+x.n:""),bc=[];
-  xb.forEach(x=>{const o=xa.find(y=>y.id===x.id);if(!o)bc.push("🏪 ფილიალი დაემატა: "+bl(x));else{if(o.e!==x.e)bc.push("🏪 "+bl(x)+": აიტი "+itl(a,o.e)+" → "+itl(b,x.e));if(o.a!==x.a||o.b!==x.b||o.n!==x.n||o.l!==x.l)bc.push("🏪 ფილიალი შეიცვალა: "+bl(x))}});
+  xb.forEach(x=>{const o=xa.find(y=>y.id===x.id);if(!o)bc.push("🏪 ფილიალი დაემატა: "+bl(x));else{if(o.e!==x.e)bc.push("🏪 "+bl(x)+": აიტი "+itl(a,o.e)+" → "+itl(b,x.e));if(o.a!==x.a||o.b!==x.b||o.n!==x.n||o.l!==x.l)bc.push("🏪 ფილიალი შეიცვალა: "+bl(x));if(o.la!==x.la||o.lo!==x.lo)bc.push("📌 "+bl(x)+": ლოკაცია "+(x.la!=null?"დაყენდა/შეიცვალა ("+x.la+", "+x.lo+")":"წაიშალა"))}});
   xa.forEach(x=>{if(!xb.find(y=>y.id===x.id))bc.push("🏪 ფილიალი წაიშალა: "+bl(x))});
   bc.slice(0,40).forEach(l=>L.push(l));if(bc.length>40)L.push("🏪 ... და კიდევ "+(bc.length-40)+" ცვლილება ფილიალებში")}
   if(!a.logKey&&b.logKey)L.push("📜 ლოგირება ჩაირთო");
