@@ -211,6 +211,7 @@ body.lock #gate{display:flex;position:fixed;inset:0;z-index:1000;align-items:cen
 .bmr{display:grid;grid-template-columns:1fr minmax(170px,230px) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
 .bmr .bs{order:1;width:100%}.bmr .bmbt{order:2;display:flex;gap:6px}.bmr .bi b{font-size:15px}
 @media(max-width:640px){.bmr{grid-template-columns:1fr auto}.bmr .bs{order:3;grid-column:1/-1}}
+.lcx{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;line-height:1;color:#dc2626;text-shadow:0 0 3px #fff;pointer-events:none;z-index:1000}.lcx.on{display:block}
 .tsd{position:sticky;bottom:0;margin-top:10px;background:#111e;color:#fff;padding:10px 14px;border-radius:12px;text-align:center;z-index:5;font-size:14px}
 .lcpin{font-size:30px;line-height:34px;text-align:center;filter:drop-shadow(0 2px 3px #0008)}
 .bmr .bmbt .g{border-color:#16a34a;color:#16a34a}
@@ -567,7 +568,10 @@ async function lcResolve(u){
     return p&&p.name?p:null}
   catch(e){return null}finally{clearTimeout(tm)}}
 const lcIsLink=v=>/https?:\/\//i.test(v)||/^geo:/i.test(v.trim())||/maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs/i.test(v)||/^\s*-?\d{1,2}\.\d+\s*[,;\s]\s*-?\d{1,3}\.\d+\s*$/.test(v);
-function lcNote(t){const e=$("#lcmsg");if(e)e.innerHTML=t?`<div class="note" style="margin-top:6px">${esc(t)}</div>`:""}
+function lcNote(t,k){const e=$("#lcmsg");if(!e)return;if(!t){e.innerHTML="";return}
+  const c=k==="err"?"#dc2626":k==="ok"?"#16a34a":"#0ea5a4";
+  e.innerHTML=`<div style="margin-top:8px;padding:9px 12px;border-radius:10px;border:1px solid ${c};font-size:14px;line-height:1.45">${esc(t)}</div>`;
+  if(k==="err"){try{e.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(x){}}}
 function lcInfo(){const e=$("#lcinfo");if(!e)return;
   e.innerHTML=lcLa!=null?`📌 <b>${lcLa.toFixed(6)}, ${lcLo.toFixed(6)}</b>${lcIn(lcLa,lcLo)?"":` <span style="color:#dc2626">⚠ საქართველოს გარეთაა</span>`}${lcAcc!=null?` · ±${Math.round(lcAcc)} მ`:""} · <a href="https://www.google.com/maps/search/?api=1&query=${lcLa},${lcLo}" target="_blank" rel="noopener">Google Maps-ში შემოწმება</a> · <a href="#" onclick="navigator.clipboard&&navigator.clipboard.writeText('${lcLa.toFixed(6)}, ${lcLo.toFixed(6)}');toast('კოორდინატები დაკოპირდა');return false">📋 კოპირება</a>`:`<span class="note">პინი ჯერ არ არის დასმული — მოძებნე მისამართი, ჩასვი ბმული, დააჭირე „📱 ჩემი ადგილმდებარეობა“ ან დააჭირე რუკაზე.</span>`;
   const pv=$("#lcprev"),f=$("#bma");if(pv)pv.innerHTML=lcPrev&&f&&lcPrev!==f.value?`<button type="button" class="sm" style="margin-top:6px" onclick="lcUndoAddr()">↩ წინა მისამართი: ${esc(lcPrev.slice(0,50))}</button>`:""}
@@ -581,10 +585,17 @@ function lcPin(la,lo,o){o=o||{};lcLa=la;lcLo=lo;lcAcc=o.acc!=null?o.acc:null;lcD
     if(o.zoom)lcMap.setView([la,lo],o.zoom)}
   const r=$("#lcres");if(r)r.innerHTML="";
   lcInfo();if(o.addr){lcPut(o.addr);lcNote("✔ მისამართი ჩაიწერა არჩეული შედეგიდან")}else if(o.fill)lcRev()}
-async function lcRev(){const la=lcLa,lo=lcLo,my=++lcSeq;lcNote("ვადგენ მისამართს…");
-  try{const j=await nom("reverse?lat="+la+"&lon="+lo+"&zoom=18&addressdetails=1");if(my!==lcSeq||la!==lcLa||lo!==lcLo)return;
-    if(j&&!j.error){const a=lcAddr(j);lcPut(a);lcInfo();lcNote("✔ მისამართი ჩაიწერა პინიდან — საჭიროების შემთხვევაში შეასწორე"+(lcAcc>60?". ⚠ GPS-ის ზუსტობა მხოლოდ ±"+Math.round(lcAcc)+" მ — გადაათრიე პინი ზუსტ ადგილას":""))}else throw 0}
-  catch(e){if(my!==lcSeq)return;const f=$("#bma");if(f&&lcIsLink(f.value)){lcPrev=null;f.value=""}lcNote("მისამართის ავტომატურად დადგენა ვერ მოხერხდა — ჩაწერე ხელით (პინი მაინც დასმულია)")}}
+async function lcRevAlt(la,lo){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+  try{const r=await fetch("https://photon.komoot.io/reverse?lat="+la+"&lon="+lo,{signal:ac.signal});if(!r.ok)return"";
+    const f=((await r.json()).features||[])[0];if(!f)return"";const p=f.properties||{},city=p.city||p.town||p.village||p.county||p.state||"",st=[p.street,p.housenumber].filter(Boolean).join(" ");
+    return[city,st||p.name||p.district||""].filter(Boolean).join(", ")}
+  catch(e){return""}finally{clearTimeout(tm)}}
+async function lcRev(){const la=lcLa,lo=lcLo,my=++lcSeq;lcNote("ვადგენ მისამართს…");let a="",approx=false;
+  try{const j=await nom("reverse?lat="+la+"&lon="+lo+"&zoom=18&addressdetails=1");if(j&&!j.error)a=lcAddr(j)}catch(e){}
+  if(my!==lcSeq||la!==lcLa||lo!==lcLo)return;
+  if(!a){a=await lcRevAlt(la,lo);approx=true;if(my!==lcSeq||la!==lcLa||lo!==lcLo)return}
+  if(a){lcPut(a);lcInfo();lcNote("✔ მისამართი ჩაიწერა პინიდან"+(approx?" (მიახლოებით)":"")+" — საჭიროების შემთხვევაში შეასწორე"+(lcAcc>60?". ⚠ GPS-ის ზუსტობა მხოლოდ ±"+Math.round(lcAcc)+" მ — გადაათრიე პინი ზუსტ ადგილას":""),"ok")}
+  else{const f=$("#bma");if(f&&lcIsLink(f.value)){lcPrev=null;f.value=""}lcNote("პინი დასმულია, მაგრამ მისამართის ავტომატურად დადგენა ვერ მოხერხდა (ინტერნეტი?) — ჩაწერე მისამართი ხელით","err")}}
 function lcTyped(){lcDirty=true;clearTimeout(lcT);const f=$("#bma");if(!f)return;const v=f.value.trim();
   if(!v){const r=$("#lcres");if(r)r.innerHTML="";return}
   if(lcIsLink(v)){lcT=setTimeout(lcSmart,150);return}
@@ -608,13 +619,22 @@ async function lcSmart(){const f=$("#bma");if(!f)return;const raw=f.value.trim()
 async function lcPaste(){try{const t=await navigator.clipboard.readText();if(!t)return toast("გაცვლის ბუფერი ცარიელია");const f=$("#bma");f.value=t.trim();lcDirty=true;lcGo()}catch(e){toast("დააჭირე მისამართის ველს და ჩასვი ხელით")}}
 function lcPlace(q){const c=q.coords;lcPin(c.latitude,c.longitude,{zoom:19,fill:1,acc:c.accuracy});if(c.accuracy>60)toast("⚠ ზუსტობა ±"+Math.round(c.accuracy)+" მ — გადაათრიე პინი ზუსტ ადგილას")}
 let lcGeoTok=0;
-function lcGeoStop(){lcGeoTok++;if(lcW!=null){try{navigator.geolocation.clearWatch(lcW)}catch(e){}lcW=null}}
-function lcGeo(){
-  if(!navigator.geolocation)return lcNote("ამ ბრაუზერში ადგილმდებარეობა არ არის");
-  if(window.isSecureContext===false)return lcNote("ადგილმდებარეობა მხოლოდ https მისამართზე მუშაობს");
-  lcGeoStop();let tok=lcGeoTok,best=null,tried=false,tm=0;
-  lcNote("📡 ვადგენ ადგილმდებარეობას… თუ ბრაუზერი ნებართვას გკითხავს, აირჩიე „დაშვება“");
-  const DENIED="ადგილმდებარეობაზე წვდომა დაბლოკილია. iPhone: პარამეტრები → კონფიდენციალურობა → ადგილმდებარეობის სერვისები → Safari (ან ეს აპი) → „გამოყენებისას“. Android: Chrome → ⋮ → პარამეტრები → საიტის პარამეტრები → ადგილმდებარეობა → დაშვება. თუ საიტი Viber/Facebook-ის შიგნით გახსენი, გახსენი Chrome-ში ან Safari-ში.";
+function lcBusy(on){const b=$("#lcgeo");if(!b)return;b.disabled=!!on;b.textContent=on?"📡 ვადგენ…":"📱 ჩემი ადგილმდებარეობა"}
+function lcGeoStop(){lcGeoTok++;if(lcW!=null){try{navigator.geolocation.clearWatch(lcW)}catch(e){}lcW=null}lcBusy(false)}
+function lcDeniedMsg(e,perm){
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),fr=(()=>{try{return window.top!==window}catch(x){return true}})();
+  const how=ios?"iPhone: Safari-ში მისამართის ზოლში დააჭირე „aA“ → ვებსაიტის პარამეტრები → ადგილმდებარეობა → „დაშვება“. ასევე: პარამეტრები → კონფიდენციალურობა და უსაფრთხოება → ადგილმდებარეობის სერვისები → Safari Websites → „გამოყენებისას“."
+   :"Android: Chrome-ში მისამართის გვერდით დააჭირე 🔒 ან ⓘ → ნებართვები → ადგილმდებარეობა → „დაშვება“. ან Chrome → ⋮ → პარამეტრები → საიტის პარამეტრები → ადგილმდებარეობა და ამ საიტს მოუხსენი ბლოკი. ტელეფონის სწრაფ პანელში ლოკაციაც (GPS) ჩართე.";
+  return"ბრაუზერი ამ საიტს ადგილმდებარეობას არ აძლევს (ტელეფონში ჩართული ლოკაცია საკმარისი არ არის — ნებართვა თვითონ საიტსაც უნდა ჰქონდეს). "+how+" ცვლილების შემდეგ განაახლე გვერდი და ისევ დააჭირე ღილაკს. ახლავე კი შეგიძლია გამოიყენო „🎯 პინი რუკის ცენტრში“ ან ბმულის ჩასმა. [ტექნიკური: კოდი="+(e&&e.code)+", "+((e&&e.message)||"")+"; ნებართვა="+perm+(fr?"; გვერდი ჩარჩოშია/აპშია":"")+"]"}
+async function lcGeo(){
+  if(!navigator.geolocation)return lcNote("ამ ბრაუზერში ადგილმდებარეობა არ არის — გამოიყენე რუკა ან ბმული","err");
+  if(window.isSecureContext===false)return lcNote("ადგილმდებარეობა მხოლოდ https მისამართზე მუშაობს","err");
+  lcGeoStop();lcBusy(true);const tok0=lcGeoTok;
+  const inApp=/FBAN|FBAV|Instagram|Viber|Line\/|; wv\)/i.test(navigator.userAgent);
+  lcNote("📡 ვადგენ ადგილმდებარეობას… თუ ბრაუზერი ნებართვას გკითხავს, აირჩიე „დაშვება“"+(inApp?" (საიტი აპის შიგნით გაქვს გახსნილი — თუ არ იმუშავა, გახსენი Chrome-ში ან Safari-ში)":""));
+  let perm="?";try{perm=(await navigator.permissions.query({name:"geolocation"})).state}catch(e){}
+  if(tok0!==lcGeoTok)return;
+  let tok=tok0,best=null,tried=false,tm=0;
   const finish=()=>{if(tok!==lcGeoTok)return;clearTimeout(tm);const had=best;lcGeoStop();if(had)lcRev()};
   const go=high=>{
     lcW=navigator.geolocation.watchPosition(q=>{if(tok!==lcGeoTok)return;const c=q.coords;
@@ -622,11 +642,12 @@ function lcGeo(){
       if(!tm)tm=setTimeout(finish,c.accuracy<=30?2500:6000);if(c.accuracy<=15)finish()},
     e=>{if(tok!==lcGeoTok)return;clearTimeout(tm);const had=best;lcGeoStop();
       if(had)return lcRev();
-      if(e&&e.code===1)return lcNote(DENIED);
-      if(!tried){tried=true;lcNote("GPS-ით ვერ დადგინდა, ვცდი ქსელით…");tok=lcGeoTok;go(false);return}
-      lcNote("ადგილმდებარეობა ვერ დადგინდა — გადი ღია ადგილას, ჩართე GPS/ლოკაცია ტელეფონზე და სცადე ისევ")},
+      if(e&&e.code===1)return lcNote(lcDeniedMsg(e,perm),"err");
+      if(!tried){tried=true;lcNote("GPS-ით ვერ დადგინდა, ვცდი ქსელით…");lcBusy(true);tok=lcGeoTok;go(false);return}
+      lcNote("ადგილმდებარეობა ვერ დადგინდა"+(e&&e.message?" ("+e.message+")":"")+" — გადი ღია ადგილას, ჩართე GPS/ლოკაცია ტელეფონზე, ან გამოიყენე „🎯 პინი რუკის ცენტრში“","err")},
     {enableHighAccuracy:high,timeout:15000,maximumAge:high?0:60000})};
   go(true)}
+function lcCenter(){if(!lcMap)return lcNote("რუკა არ არის ჩატვირთული — გამოიყენე ბმული ან ჩემი ადგილმდებარეობა","err");const c=lcMap.getCenter();lcPin(c.lat,c.lng,{fill:1})}
 function lcClear(){lcLa=lcLo=lcAcc=null;lcDirty=true;if(lcMap){if(lcMk){lcMap.removeLayer(lcMk);lcMk=null}if(lcAccC){lcMap.removeLayer(lcAccC);lcAccC=null}}lcInfo();lcNote("პინი მოიხსნა — შენახვის შემდეგ ფილიალი ისევ მისამართით იმუშავებს")}
 function lcSatTg(){if(!lcMap||!lcSat)return;if(lcMap.hasLayer(lcSat)){lcMap.removeLayer(lcSat);lcBase.addTo(lcMap)}else{lcMap.removeLayer(lcBase);lcSat.addTo(lcMap)}}
 function lcDestroy(){lcGeoStop();try{lcMap&&lcMap.remove()}catch(e){}lcMap=lcMk=lcAccC=null;lcDirty=false;clearTimeout(lcT)}
@@ -646,11 +667,15 @@ async function bmEdit(id){
     return d.showModal()}
   d.innerHTML=top+`<div style="margin-top:12px"><label style="display:block;font-weight:700;margin-bottom:4px">📍 მისამართი</label>
 <div class="bar" style="flex-wrap:nowrap"><input id="bma" style="flex:1;min-width:0" value="${esc(r.a)}" placeholder="ჩაწერე მისამართი, ჩასვი Google Maps ბმული ან კოორდინატები" autocomplete="off" oninput="lcTyped()" onkeydown="if(event.key==='Enter'){event.preventDefault();lcGo()}"><button type="button" class="sm" onclick="lcGo()" title="ძებნა">🔎</button></div>
-<div class="bar" style="margin-top:6px"><button type="button" class="sm" onclick="lcGeo()">📱 ჩემი ადგილმდებარეობა</button><button type="button" class="sm" onclick="lcPaste()">📋 ბმულის ჩასმა</button><button type="button" class="sm" onclick="lcSatTg()">🛰 სატელიტი</button><button type="button" class="sm d" onclick="lcClear()">🗑 პინის მოხსნა</button></div>
-<div id="lcres" style="margin-top:6px"></div><div id="lcmap" style="height:320px;margin-top:10px;border-radius:12px;border:1px solid var(--bd);overflow:hidden;background:var(--bg)"><p class="note" style="padding:14px">რუკა იტვირთება…</p></div><div id="lcinfo" style="margin-top:8px;font-size:14px"></div><div id="lcmsg"></div><div id="lcprev"></div></div></div><div class="bar" style="margin-top:14px"><button class="p" onclick="bmSave('${id||""}')">შენახვა</button><button onclick="lcClose()">დახურვა</button></div>`;
+<div class="bar" style="margin-top:8px"><button type="button" class="p" id="lcgeo" onclick="lcGeo()">📱 ჩემი ადგილმდებარეობა</button><button type="button" class="sm" onclick="lcPaste()">📋 ბმულის ჩასმა</button></div>
+<div id="lcmsg"></div><div id="lcres" style="margin-top:6px"></div>
+<p class="note" style="margin:10px 0 4px">რუკაზე გადაადგილდი და დააჭირე „🎯 პინი რუკის ცენტრში“, ან პირდაპირ დააჭირე რუკაზე ზუსტ ადგილს.</p>
+<div style="position:relative"><div id="lcmap" style="height:300px;border-radius:12px;border:1px solid var(--bd);overflow:hidden;background:var(--bg)"><p class="note" style="padding:14px">რუკა იტვირთება…</p></div><div class="lcx" aria-hidden="true">✛</div></div>
+<div class="bar" style="margin-top:8px"><button type="button" class="sm" onclick="lcCenter()">🎯 პინი რუკის ცენტრში</button><button type="button" class="sm" onclick="lcSatTg()">🛰 სატელიტი</button><button type="button" class="sm d" onclick="lcClear()">🗑 პინის მოხსნა</button></div>
+<div id="lcinfo" style="margin-top:8px;font-size:14px"></div><div id="lcprev"></div></div></div><div class="bar" style="margin-top:14px"><button class="p" onclick="bmSave('${id||""}')">შენახვა</button><button onclick="lcClose()">დახურვა</button></div>`;
   d.showModal();lcDirty=false;lcInfo();
   try{await loadLeaflet()}catch(e){const m=$("#lcmap");if(m)m.innerHTML=`<p class="note" style="padding:14px">რუკის ჩატვირთვა ვერ მოხერხდა (ინტერნეტი?). ბმულით, კოორდინატებით ან „ჩემი ადგილმდებარეობით“ მაინც შეგიძლია პინის დასმა.</p>`;return}
-  if(!$("#lcmap"))return;$("#lcmap").innerHTML="";
+  if(!$("#lcmap"))return;$("#lcmap").innerHTML="";const cx=$(".lcx");if(cx)cx.classList.add("on");
   const has=lcLa!=null;
   lcMap=L.map("lcmap",{zoomControl:true}).setView(has?[lcLa,lcLo]:[41.7151,44.8271],has?18:12);
   lcBase=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(lcMap);
