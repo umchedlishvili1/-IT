@@ -211,6 +211,7 @@ body.lock #gate{display:flex;position:fixed;inset:0;z-index:1000;align-items:cen
 .bmr{display:grid;grid-template-columns:1fr minmax(170px,230px) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
 .bmr .bs{order:1;width:100%}.bmr .bmbt{order:2;display:flex;gap:6px}.bmr .bi b{font-size:15px}
 @media(max-width:640px){.bmr{grid-template-columns:1fr auto}.bmr .bs{order:3;grid-column:1/-1}}
+.tsd{position:sticky;bottom:0;margin-top:10px;background:#111e;color:#fff;padding:10px 14px;border-radius:12px;text-align:center;z-index:5;font-size:14px}
 .lcpin{font-size:30px;line-height:34px;text-align:center;filter:drop-shadow(0 2px 3px #0008)}
 .bmr .bmbt .g{border-color:#16a34a;color:#16a34a}
 .thg{position:fixed;top:14px;right:14px;z-index:1001;font-size:20px;min-width:46px;justify-content:center}
@@ -257,7 +258,9 @@ const shortN=n=>{const p=(n||"").trim().split(/\s+/);return p[0]+(p[1]?" "+p[1][
 const av=(e,c)=>`<span class="av ${c||""}" style="--h:${hue(e.id)}">${esc(ini(e.name))}</span>`;
 function intl(p){let d=String(p||"").replace(/\D/g,"");if(d.length===9&&d[0]==="5")d="995"+d;if(d.length===10&&d[0]==="0")d="995"+d.slice(1);return d}
 function fmtPh(p){const d=String(p||"").replace(/\D/g,"").slice(-9);return d.length===9?d.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/,"$1 $2 $3 $4"):p}
-function toast(m){const t=$("#ts");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
+function toast(m){const dl=document.querySelector("dialog[open]");
+  if(dl){let x=dl.querySelector(".tsd");if(!x){x=document.createElement("div");x.className="tsd";dl.appendChild(x)}x.textContent=m;clearTimeout(x._t);x._t=setTimeout(()=>x.remove(),2800);return}
+  const t=$("#ts");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
 const save=()=>{try{localStorage.setItem("duty_draft",JSON.stringify(D))}catch(e){}};
 const dirty=()=>admin&&JSON.stringify(D)!==remote;
 const VIS=()=>(D.site&&D.site.vis)||{months:[],weeks:[]},visOn=()=>VIS().months.length>0||VIS().weeks.length>0,locked=()=>!admin&&visOn();
@@ -580,7 +583,7 @@ function lcPin(la,lo,o){o=o||{};lcLa=la;lcLo=lo;lcAcc=o.acc!=null?o.acc:null;lcD
   lcInfo();if(o.addr){lcPut(o.addr);lcNote("✔ მისამართი ჩაიწერა არჩეული შედეგიდან")}else if(o.fill)lcRev()}
 async function lcRev(){const la=lcLa,lo=lcLo,my=++lcSeq;lcNote("ვადგენ მისამართს…");
   try{const j=await nom("reverse?lat="+la+"&lon="+lo+"&zoom=18&addressdetails=1");if(my!==lcSeq||la!==lcLa||lo!==lcLo)return;
-    if(j&&!j.error){const a=lcAddr(j);lcPut(a);lcInfo();lcNote("✔ მისამართი ჩაიწერა პინიდან — საჭიროების შემთხვევაში შეასწორე")}else throw 0}
+    if(j&&!j.error){const a=lcAddr(j);lcPut(a);lcInfo();lcNote("✔ მისამართი ჩაიწერა პინიდან — საჭიროების შემთხვევაში შეასწორე"+(lcAcc>60?". ⚠ GPS-ის ზუსტობა მხოლოდ ±"+Math.round(lcAcc)+" მ — გადაათრიე პინი ზუსტ ადგილას":""))}else throw 0}
   catch(e){if(my!==lcSeq)return;const f=$("#bma");if(f&&lcIsLink(f.value)){lcPrev=null;f.value=""}lcNote("მისამართის ავტომატურად დადგენა ვერ მოხერხდა — ჩაწერე ხელით (პინი მაინც დასმულია)")}}
 function lcTyped(){lcDirty=true;clearTimeout(lcT);const f=$("#bma");if(!f)return;const v=f.value.trim();
   if(!v){const r=$("#lcres");if(r)r.innerHTML="";return}
@@ -604,15 +607,29 @@ async function lcSmart(){const f=$("#bma");if(!f)return;const raw=f.value.trim()
   lcPin(p.la,p.lo,{zoom:18,fill:1});toast("📌 პინი დაისვა ბმულიდან")}
 async function lcPaste(){try{const t=await navigator.clipboard.readText();if(!t)return toast("გაცვლის ბუფერი ცარიელია");const f=$("#bma");f.value=t.trim();lcDirty=true;lcGo()}catch(e){toast("დააჭირე მისამართის ველს და ჩასვი ხელით")}}
 function lcPlace(q){const c=q.coords;lcPin(c.latitude,c.longitude,{zoom:19,fill:1,acc:c.accuracy});if(c.accuracy>60)toast("⚠ ზუსტობა ±"+Math.round(c.accuracy)+" მ — გადაათრიე პინი ზუსტ ადგილას")}
-function lcGeo(){if(!navigator.geolocation)return toast("ამ ბრაუზერში ლოკაცია არ არის");
-  if(lcW!=null){navigator.geolocation.clearWatch(lcW);lcW=null}
-  toast("ვადგენ ადგილმდებარეობას…");let best=null,tm=0;
-  const fin=()=>{clearTimeout(tm);if(lcW!=null){navigator.geolocation.clearWatch(lcW);lcW=null}if(best){const b=best;best=null;lcPlace(b)}};
-  tm=setTimeout(fin,8000);
-  lcW=navigator.geolocation.watchPosition(q=>{if(!best||q.coords.accuracy<best.coords.accuracy)best=q;if(q.coords.accuracy<=15)fin()},()=>{const had=!!best;fin();if(!had)toast("ლოკაციაზე წვდომა ვერ მოხერხდა — ჩართე ადგილმდებარეობა ბრაუზერის პარამეტრებში")},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+let lcGeoTok=0;
+function lcGeoStop(){lcGeoTok++;if(lcW!=null){try{navigator.geolocation.clearWatch(lcW)}catch(e){}lcW=null}}
+function lcGeo(){
+  if(!navigator.geolocation)return lcNote("ამ ბრაუზერში ადგილმდებარეობა არ არის");
+  if(window.isSecureContext===false)return lcNote("ადგილმდებარეობა მხოლოდ https მისამართზე მუშაობს");
+  lcGeoStop();let tok=lcGeoTok,best=null,tried=false,tm=0;
+  lcNote("📡 ვადგენ ადგილმდებარეობას… თუ ბრაუზერი ნებართვას გკითხავს, აირჩიე „დაშვება“");
+  const DENIED="ადგილმდებარეობაზე წვდომა დაბლოკილია. iPhone: პარამეტრები → კონფიდენციალურობა → ადგილმდებარეობის სერვისები → Safari (ან ეს აპი) → „გამოყენებისას“. Android: Chrome → ⋮ → პარამეტრები → საიტის პარამეტრები → ადგილმდებარეობა → დაშვება. თუ საიტი Viber/Facebook-ის შიგნით გახსენი, გახსენი Chrome-ში ან Safari-ში.";
+  const finish=()=>{if(tok!==lcGeoTok)return;clearTimeout(tm);const had=best;lcGeoStop();if(had)lcRev()};
+  const go=high=>{
+    lcW=navigator.geolocation.watchPosition(q=>{if(tok!==lcGeoTok)return;const c=q.coords;
+      if(!best||c.accuracy<best.coords.accuracy){best=q;lcPin(c.latitude,c.longitude,{zoom:19,acc:c.accuracy});lcNote("📡 ზუსტობა ±"+Math.round(c.accuracy)+" მ — ვაზუსტებ…")}
+      if(!tm)tm=setTimeout(finish,c.accuracy<=30?2500:6000);if(c.accuracy<=15)finish()},
+    e=>{if(tok!==lcGeoTok)return;clearTimeout(tm);const had=best;lcGeoStop();
+      if(had)return lcRev();
+      if(e&&e.code===1)return lcNote(DENIED);
+      if(!tried){tried=true;lcNote("GPS-ით ვერ დადგინდა, ვცდი ქსელით…");tok=lcGeoTok;go(false);return}
+      lcNote("ადგილმდებარეობა ვერ დადგინდა — გადი ღია ადგილას, ჩართე GPS/ლოკაცია ტელეფონზე და სცადე ისევ")},
+    {enableHighAccuracy:high,timeout:15000,maximumAge:high?0:60000})};
+  go(true)}
 function lcClear(){lcLa=lcLo=lcAcc=null;lcDirty=true;if(lcMap){if(lcMk){lcMap.removeLayer(lcMk);lcMk=null}if(lcAccC){lcMap.removeLayer(lcAccC);lcAccC=null}}lcInfo();lcNote("პინი მოიხსნა — შენახვის შემდეგ ფილიალი ისევ მისამართით იმუშავებს")}
 function lcSatTg(){if(!lcMap||!lcSat)return;if(lcMap.hasLayer(lcSat)){lcMap.removeLayer(lcSat);lcBase.addTo(lcMap)}else{lcMap.removeLayer(lcBase);lcSat.addTo(lcMap)}}
-function lcDestroy(){if(lcW!=null){try{navigator.geolocation.clearWatch(lcW)}catch(e){}lcW=null}try{lcMap&&lcMap.remove()}catch(e){}lcMap=lcMk=lcAccC=null;lcDirty=false;clearTimeout(lcT)}
+function lcDestroy(){lcGeoStop();try{lcMap&&lcMap.remove()}catch(e){}lcMap=lcMk=lcAccC=null;lcDirty=false;clearTimeout(lcT)}
 function lcClose(){if(lcDirty&&!confirm("ცვლილებები არ შეინახება. დავხურო?"))return;lcDestroy();$("#dlg").close()}
 function bmEditLoc(id){bmEdit(id)}
 function bmLoc(id){bmEdit(id)}
