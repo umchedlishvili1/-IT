@@ -229,6 +229,15 @@ body.lock #gate{display:flex;position:fixed;inset:0;z-index:1000;align-items:cen
 .cw .chip{flex:1 1 auto;min-width:0}
 .cl{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:52px;border-radius:10px;background:#16a34a;color:#fff;text-decoration:none;font-size:22px}
 }
+/* ტელეფონზე სრული ჩვენება: ზუმის თავიდან აცილება და გადასვლები */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+img,svg,canvas,video{max-width:100%}
+dialog{max-width:calc(100vw - 16px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+#lcmap{height:min(300px,48vh)!important;height:min(300px,48dvh)!important}
+@media(hover:none) and (pointer:coarse){input,select,textarea{font-size:16px!important}}
+@media(max-width:640px){dialog{padding:16px}}
 </style></head><body class="lock"><div id="gate"><button type="button" class="thb thg" onclick="thTog()" title="დარქ მოუდი" aria-label="დარქ მოუდი"></button><form class="gc" onsubmit="gateGo();return false"><div class="gi">🔐</div><h2>შესვლა</h2><p class="note">საიტზე შესასვლელად შეიყვანე იუზერი და პაროლი. ეს მხოლოდ ერთხელ მოგეთხოვება ამ მოწყობილობაზე.</p><input id="gu" placeholder="იუზერი" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="gp" type="password" placeholder="პაროლი" autocomplete="current-password"><div id="ge" class="ge"></div><button class="p" type="submit">შესვლა</button></form></div><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
 <script>
 /* ===== აპის პარამეტრები =====
@@ -623,7 +632,8 @@ function lcBusy(on){const b=$("#lcgeo");if(!b)return;b.disabled=!!on;b.textConte
 function lcGeoStop(){lcGeoTok++;if(lcW!=null){try{navigator.geolocation.clearWatch(lcW)}catch(e){}lcW=null}lcBusy(false)}
 function lcDeniedMsg(e,perm){
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),fr=(()=>{try{return window.top!==window}catch(x){return true}})();
-  const how=ios?"iPhone: Safari-ში მისამართის ზოლში დააჭირე „aA“ → ვებსაიტის პარამეტრები → ადგილმდებარეობა → „დაშვება“. ასევე: პარამეტრები → კონფიდენციალურობა და უსაფრთხოება → ადგილმდებარეობის სერვისები → Safari Websites → „გამოყენებისას“."
+  const sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode:standalone)").matches),how=(ios&&sa)?"iPhone, მთავარი ეკრანის აპი: პარამეტრები → კონფიდენციალურობა და უსაფრთხოება → ადგილმდებარეობის სერვისები → იპოვე ეს აპი (ან Safari Websites) → „გამოყენებისას“. თუ ეს არ ჩანს ან მაინც არ მუშაობს, გახსენი საიტი Safari-ში და იქ სცადე — Safari ნებართვას დაიმახსოვრებს."
+   :ios?"iPhone: Safari-ში მისამართის ზოლში დააჭირე „aA“ → ვებსაიტის პარამეტრები → ადგილმდებარეობა → „დაშვება“. ასევე: პარამეტრები → კონფიდენციალურობა და უსაფრთხოება → ადგილმდებარეობის სერვისები → Safari Websites → „გამოყენებისას“."
    :"Android: Chrome-ში მისამართის გვერდით დააჭირე 🔒 ან ⓘ → ნებართვები → ადგილმდებარეობა → „დაშვება“. ან Chrome → ⋮ → პარამეტრები → საიტის პარამეტრები → ადგილმდებარეობა და ამ საიტს მოუხსენი ბლოკი. ტელეფონის სწრაფ პანელში ლოკაციაც (GPS) ჩართე.";
   return"ბრაუზერი ამ საიტს ადგილმდებარეობას არ აძლევს (ტელეფონში ჩართული ლოკაცია საკმარისი არ არის — ნებართვა თვითონ საიტსაც უნდა ჰქონდეს). "+how+" ცვლილების შემდეგ განაახლე გვერდი და ისევ დააჭირე ღილაკს. ახლავე კი შეგიძლია გამოიყენო „🎯 პინი რუკის ცენტრში“ ან ბმულის ჩასმა. [ტექნიკური: კოდი="+(e&&e.code)+", "+((e&&e.message)||"")+"; ნებართვა="+perm+(fr?"; გვერდი ჩარჩოშია/აპშია":"")+"]"}
 async function lcGeo(){
@@ -631,8 +641,9 @@ async function lcGeo(){
   if(window.isSecureContext===false)return lcNote("ადგილმდებარეობა მხოლოდ https მისამართზე მუშაობს","err");
   lcGeoStop();lcBusy(true);const tok0=lcGeoTok;
   const inApp=/FBAN|FBAV|Instagram|Viber|Line\/|; wv\)/i.test(navigator.userAgent);
-  lcNote("📡 ვადგენ ადგილმდებარეობას… თუ ბრაუზერი ნებართვას გკითხავს, აირჩიე „დაშვება“"+(inApp?" (საიტი აპის შიგნით გაქვს გახსნილი — თუ არ იმუშავა, გახსენი Chrome-ში ან Safari-ში)":""));
-  let perm="?";try{perm=(await navigator.permissions.query({name:"geolocation"})).state}catch(e){}
+  const sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode:standalone)").matches);
+  lcNote("📡 ვადგენ ადგილმდებარეობას… თუ ტელეფონი ნებართვას გკითხავს, აირჩიე „დაშვება“"+(sa?" (აპიდან გახსნისას iPhone ნებართვას შეიძლება ყოველ ჯერზე თავიდან ითხოვდეს)":"")+(inApp?" (საიტი აპის შიგნით გაქვს გახსნილი — თუ არ იმუშავა, გახსენი Chrome-ში ან Safari-ში)":""));
+  let perm="?";try{navigator.permissions&&navigator.permissions.query({name:"geolocation"}).then(p=>{perm=p.state}).catch(()=>{})}catch(e){}
   if(tok0!==lcGeoTok)return;
   let tok=tok0,best=null,tried=false,tm=0;
   const finish=()=>{if(tok!==lcGeoTok)return;clearTimeout(tm);const had=best;lcGeoStop();if(had)lcRev()};
@@ -645,7 +656,8 @@ async function lcGeo(){
       if(e&&e.code===1)return lcNote(lcDeniedMsg(e,perm),"err");
       if(!tried){tried=true;lcNote("GPS-ით ვერ დადგინდა, ვცდი ქსელით…");lcBusy(true);tok=lcGeoTok;go(false);return}
       lcNote("ადგილმდებარეობა ვერ დადგინდა"+(e&&e.message?" ("+e.message+")":"")+" — გადი ღია ადგილას, ჩართე GPS/ლოკაცია ტელეფონზე, ან გამოიყენე „🎯 პინი რუკის ცენტრში“","err")},
-    {enableHighAccuracy:high,timeout:15000,maximumAge:high?0:60000})};
+    {enableHighAccuracy:high,timeout:high?30000:20000,maximumAge:high?0:60000})};
+  setTimeout(()=>{if(tok===lcGeoTok&&!best)lcNote("ბრაუზერი ჯერ არ პასუხობს. თუ ნებართვის ფანჯარა გამოჩნდა, აირჩიე „დაშვება“. თუ არ გამოჩნდა, გამოიყენე „🎯 პინი რუკის ცენტრში“ ან ბმულის ჩასმა.","err")},12000);
   go(true)}
 function lcCenter(){if(!lcMap)return lcNote("რუკა არ არის ჩატვირთული — გამოიყენე ბმული ან ჩემი ადგილმდებარეობა","err");const c=lcMap.getCenter();lcPin(c.lat,c.lng,{fill:1})}
 function lcClear(){lcLa=lcLo=lcAcc=null;lcDirty=true;if(lcMap){if(lcMk){lcMap.removeLayer(lcMk);lcMk=null}if(lcAccC){lcMap.removeLayer(lcAccC);lcAccC=null}}lcInfo();lcNote("პინი მოიხსნა — შენახვის შემდეგ ფილიალი ისევ მისამართით იმუშავებს")}
