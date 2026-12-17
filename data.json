@@ -59,7 +59,7 @@
    "mx2u6lg4vf9k"
   ],
   "2026-12-05": [
-   "mx2u6lg4iwgi"
+   "mx2ustvlo1wl"
   ],
   "2026-12-06": [
    "mx2ut71flff8"
@@ -638,9 +638,7 @@
    "months": [
     "2026-12"
    ],
-   "weeks": [
-    "2026-11-30"
-   ]
+   "weeks": []
   }
  },
  "admins": [
@@ -3559,7 +3557,7 @@
    "n": 97,
    "l": "გურჯაანი",
    "a": "გურჯაანი, წმინდა ნინოს 3",
-   "e": ""
+   "e": "mx2u6lg41jwj"
   },
   {
    "id": "s361",
@@ -3959,7 +3957,7 @@
    "n": 162,
    "l": "გურჯაანი, სოფ. არაშენდა",
    "a": "გურჯაანი, სოფელი არაშენდა, მე12 ქუჩა",
-   "e": ""
+   "e": "mx2u6lg41jwj"
   },
   {
    "id": "s411",
@@ -4831,7 +4829,7 @@
    "n": 622,
    "l": "გუდაური1",
    "a": "დუშეთი, სოფ.კაიშაურები, \"მთა ვარცლა\"",
-   "e": "x"
+   "e": "mx2u6lg4vf9k"
   },
   {
    "id": "s520",
@@ -5154,5 +5152,5 @@
    "e": "mx2u6lg4vf9k"
   }
  ],
- "phonesEnc": "zWmKwZyza/RUXCkQFXZNuWudnczykb26FaLlehUu14KGHHNjkjKAApcFsFOKOxdUlWIcfwqOBBL27b/NdtCO4PyNoQ4khRxNCGbm/gULg8Hcx7wm9RrIL7UNPyPKeGG+fWrNsQ+AIhZ9i8sG+jGbQe80zidH7CQw1UKi4WSGVL8RLQmDlrw2PZ38dFrSoZceKr9/lpnBtqQ34EjL8cp4+aM0c8r/jKAqTVv2SLXhdwH/d/z7cPf/8yoCXpjohbVywtJCGaYYH6+hA57wr/mAAUExkUrKX4oXqK/LrQLEqZATPlLGAE1cchL20do6i/ArTpLs1SX9toAHBLzS7eYZDMLPFZBglnJDVEsKS2aCxl8="
+ "phonesEnc": "LIX+bShMx8DX5IeiUNMvLm3bO/iHlY2WGT/PNhVo5vkYEwNXSq5+KfJe0/aZ26kiR1wnT0mUhoSNDf5n+aC8MpQAeUyfD0mbfoEcB5XzxDBW6I4zX2+UG+fAlCkPSSZ/9GmvEDP1VplTGHnm5RdYKVvmjs6A3Z0xQhOJ2+TDsCZSikopIUoTWgmWtizq5Fn/m/KiA2EBkQeJijtrLqKaDFsAL9s6JEXl5IrMTG3mCX2cDvyAHIhYHhblQ9RTFk96cdeDqj89O5MdhbI70fqALc6tXPKfnxMs4kK6xKNHbWUB9UzlGXHDJcN6eL3RzQYw5oakfClXQs+dCvkiO+/w2FgtDckVObKjd6JFrOJ58l9cPv4jFEE6YNyvn4+KzbppbNgarU/KeSTesqKF4Kh77a9RltPK4g=="
 }
