@@ -242,7 +242,7 @@ dialog{max-width:calc(100vw - 16px);max-height:calc(100vh - 24px);max-height:cal
 .ic{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:hsla(var(--h),70%,50%,.18);border:1px solid hsla(var(--h),70%,50%,.55)}
 .im{display:inline-block;padding:3px 9px;border-radius:8px;font-size:13px;background:var(--bg);border:1px solid var(--bd);margin:2px 4px 2px 0;color:inherit;text-decoration:none;word-break:break-all}
 .ir{padding:12px 0;border-bottom:1px solid var(--bd)}.il{margin-top:6px}
-</style></head><body class="lock"><div id="gate"><button type="button" class="thb thg" onclick="thTog()" title="დარქ მოუდი" aria-label="დარქ მოუდი"></button><form class="gc" onsubmit="gateGo();return false"><div class="gi">🔐</div><h2>შესვლა</h2><p class="note">საიტზე შესასვლელად შეიყვანე იუზერი და პაროლი. ეს მხოლოდ ერთხელ მოგეთხოვება ამ მოწყობილობაზე.</p><input id="gu" placeholder="იუზერი" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="gp" type="password" placeholder="პაროლი" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true"><div id="ge" class="ge"></div><button class="p" type="submit">შესვლა</button></form></div><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
+</style></head><body class="lock"><div id="gate"><button type="button" class="thb thg" onclick="thTog()" title="დარქ მოუდი" aria-label="დარქ მოუდი"></button><form class="gc" onsubmit="gateGo();return false"><div class="gi">🔐</div><h2>შესვლა</h2><p class="note">საიტზე შესასვლელად შეიყვანე იუზერი და პაროლი. ეს მხოლოდ ერთხელ მოგეთხოვება ამ მოწყობილობაზე (ბრაუზერის მონაცემების გასუფთავებამდე).</p><input id="gu" placeholder="იუზერი" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="gp" type="password" placeholder="პაროლი" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true"><div id="ge" class="ge"></div><button class="p" type="submit">შესვლა</button></form></div><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
 <script>
 /* ===== აპის პარამეტრები =====
    NATIVE_BASE — თქვენი გამოქვეყნებული საიტის მისამართი (/-ით ბოლოში).
@@ -256,10 +256,11 @@ const DEFAULT={"employees":[{"id":"e1","name":"შალვა გაგნი�
 const HASH="e5ca42feb9c4fb1db7180246bd2557befccb85890877ff64f33d194d275740e0";
 const MN=["იანვარი","თებერვალი","მარტი","აპრილი","მაისი","ივნისი","ივლისი","აგვისტო","სექტემბერი","ოქტომბერი","ნოემბერი","დეკემბერი"];
 const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ","კვი"],WF=["ორშაბათი","სამშაბათი","ოთხშაბათი","ხუთშაბათი","პარასკევი","შაბათი","კვირა"];
-let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=sessionStorage.getItem("adm")||"",admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
+const ssGet=k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)||""}catch(e){return""}};
+let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=ssGet("adm"),admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v12.1 · ინტერნეტი";
+let monthSet=0,pvm=0,visMode=false;const VER="v12.2 · ინტერნეტი";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];s.layout=s.layout.filter(x=>x!=="up");if(!o.branches)o.branches=seedBranches(o);if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
@@ -774,7 +775,7 @@ function sha256js(s){
  return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
 async function sha(s){if(!(window.crypto&&crypto.subtle))return sha256js(s);const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function login(){
-  $("#dlg").innerHTML=`<h2>🔐 ადმინ პანელი</h2><p><input id="lu" placeholder="იუზერი" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></p><p><input id="lp" type="password" placeholder="პაროლი" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')doLogin()"></p><div class="bar"><button class="p" onclick="doLogin()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  $("#dlg").innerHTML=`<h2>🔐 ადმინ პანელი</h2><p><input id="lu" placeholder="იუზერი" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></p><p><input id="lp" type="password" placeholder="პაროლი" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')doLogin()"></p><p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="lr" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p><div class="bar"><button class="p" onclick="doLogin()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
   $("#dlg").showModal();$("#lu").focus();noFill(["lu","lp"]);
 }
 async function ownerOk(pw){return D.owner&&D.owner.h?(await hpw(OWNER,pw,D.owner.salt))===D.owner.h:(await sha(OWNER+":"+pw))===HASH}
@@ -788,7 +789,7 @@ async function tryLogin(u,pw){let r="",who="";
 async function doLogin(){
   const u=$("#lu").value.trim(),pw=$("#lp").value;let[r,who]=await tryLogin(u,pw);
   if(!r){try{const j=norm(await(await fetch(BASE+"data.json?t="+Date.now(),{cache:"no-store"})).json());D.admins=j.admins;D.owner=j.owner;D.logKey=j.logKey;[r,who]=await tryLogin(u,pw)}catch(e){}}
-  if(r){role=r;me=who;admin=true;sessionStorage.setItem("adm",r);sessionStorage.setItem("adm_u",who);if(r==="owner"){await unlockLogs(pw);await ispUnlockOwner(pw)}$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი — ახალი ადმინი შესვლას მხოლოდ გამოქვეყნების შემდეგ შეძლებს")
+  if(r){role=r;me=who;admin=true;sessionStorage.setItem("adm",r);sessionStorage.setItem("adm_u",who);{const rem=!!($("#lr")||{}).checked;try{if(rem){localStorage.setItem("adm",r);localStorage.setItem("adm_u",who)}else{localStorage.removeItem("adm");localStorage.removeItem("adm_u")}}catch(e){}ispSetRem(rem)}if(r==="owner"){await unlockLogs(pw);await ispUnlockOwner(pw)}$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი — ახალი ადმინი შესვლას მხოლოდ გამოქვეყნების შემდეგ შეძლებს")
 }
 function pv(on){pvm=on;admin=!on&&!!role;render();scrollTo(0,0)}
 function ghSetup(){let c={};try{c=JSON.parse(localStorage.getItem("gh_cfg"))||{}}catch(e){}
@@ -815,7 +816,7 @@ async function pub(){
     remote=JSON.stringify(D);render();toast("✅ გამოქვეყნდა! 1-2 წუთში ყველას გამოუჩნდება");
   }catch(e){const au=/401|403|404|Bad credentials|not accessible/i.test(e.message);alert("გამოქვეყნება ვერ მოხერხდა:\n"+e.message+(au?"\n\nახლა გაიხსნება პარამეტრები — შეასწორე და ისევ სცადე.":"\n\nპარამეტრები ინახება — უბრალოდ ცოტა ხანში ისევ დააჭირე 🚀 გამოქვეყნებას."));if(au)ghSetup()}
 }
-function logout(){ispLock();if(dirty()&&!confirm("გაქვს გამოუქვეყნებელი ცვლილებები — სხვებისთვის ისინი არ გამოჩნდება. მაინც გავიდე?\n(Cancel და შემდეგ დააჭირე 🚀 გამოქვეყნებას)"))return;pvm=0;admin=false;role="";me="";logPriv=null;LOGS=null;tab="cal";sessionStorage.removeItem("adm");sessionStorage.removeItem("adm_u");load()}
+function logout(){ispLock();if(dirty()&&!confirm("გაქვს გამოუქვეყნებელი ცვლილებები — სხვებისთვის ისინი არ გამოჩნდება. მაინც გავიდე?\n(Cancel და შემდეგ დააჭირე 🚀 გამოქვეყნებას)"))return;pvm=0;admin=false;role="";me="";logPriv=null;LOGS=null;tab="cal";sessionStorage.removeItem("adm");sessionStorage.removeItem("adm_u");try{localStorage.removeItem("adm");localStorage.removeItem("adm_u")}catch(e){}load()}
 async function dj(){let t;try{t=await exportD()}catch(e){return toast(e.message)}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="data.json";a.click();toast("ატვირთე data.json GitHub-ზე")}
 function dl(){
   const wb=XLSX.utils.book_new(),by={};
@@ -860,7 +861,7 @@ function ul(inp){
 
 /* ===== ადმინები: პაროლი, ლოგები ===== */
 const OWNER="umchedlishvili",sl=ms=>new Promise(x=>setTimeout(x,ms));
-let me=sessionStorage.getItem("adm_u")||(role==="owner"?OWNER:role?"admin":""),logPriv=null,LOGS=null,LOGERR="",logBusy=false,logUser="";
+let me=ssGet("adm_u")||(role==="owner"?OWNER:role?"admin":""),logPriv=null,LOGS=null,LOGERR="",logBusy=false,logUser="";
 const b64e=b=>{b=new Uint8Array(b);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)};
 const b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function pwKey(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
@@ -1031,7 +1032,7 @@ function noFill(ids){ids.forEach(id=>{const e=document.getElementById(id);if(!e)
 async function gateGo(){const u=$("#gu").value.trim().toLowerCase(),p=$("#gp").value,e=$("#ge");
   let h="";try{h=await sha("gate:"+u+":"+p)}catch(x){}
   if(h===GATE_H){try{PHK=await phDerive(u,p);_phCK=null}catch(x){PHK=""}gateOpen=true;try{localStorage.setItem("gate_ok",h);localStorage.setItem("gate_key",PHK)}catch(x){try{sessionStorage.setItem("gate_ok",h);sessionStorage.setItem("gate_key",PHK)}catch(y){}}
-    document.body.classList.remove("lock");$("#gp").value="";wxInit();load()}
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}document.body.classList.remove("lock");$("#gp").value="";wxInit();load()}
   else{e.textContent="იუზერი ან პაროლი არასწორია";$("#gp").value="";$("#gp").focus()}}
 if(!gateOpen)setTimeout(()=>{const g=$("#gu");g&&g.focus()},50);noFill(["gu","gp"]);
 /* ===== 🌐 ინტერნეტ პროვაიდერები =====
@@ -1066,9 +1067,11 @@ async function ispOpen(K){const E=D.ispE;if(!E||!E.b||!E.b.v||!K.v)return false;
   const v=await ispDecB(K.v,E.b.v),ip=K.i&&E.b.i?await ispDecB(K.i,E.b.i):{},nm=K.n&&E.b.n?await ispDecB(K.n,E.b.n):{};
   ISP={types:v.types||ISP_DEF.slice(),moves:v.moves||[],lines:(v.lines||[]).map(l=>({...l,ip:ip[l.id]||"",ab:(nm[l.id]||{}).ab||"",ph:(nm[l.id]||{}).ph||""}))};ISPK=K;return true}
 const ispTiersOf=K=>Object.fromEntries(Object.keys(K).map(t=>[t,1]));
-function ispStore(){try{sessionStorage.setItem("isp_s",JSON.stringify({u:ISPU.u,o:ISPU.owner?1:0,k:Object.fromEntries(Object.entries(ISPK).map(([t,v])=>[t,b64e(v)]))}))}catch(e){}}
-function ispLock(){ISP=null;ISPK={};ISPU=null;try{sessionStorage.removeItem("isp_s")}catch(e){}}
-async function ispRestore(){if(!D.ispE)return;let s=null;try{s=JSON.parse(sessionStorage.getItem("isp_s"))}catch(e){}if(!s||!s.k)return;
+let ISPREM=false;try{ISPREM=localStorage.getItem("isp_rem")==="1"}catch(e){}
+function ispSetRem(on){ISPREM=!!on;try{localStorage.setItem("isp_rem",ISPREM?"1":"0");if(!ISPREM)localStorage.removeItem("isp_s")}catch(e){}}
+function ispStore(){try{const j=JSON.stringify({u:ISPU.u,o:ISPU.owner?1:0,k:Object.fromEntries(Object.entries(ISPK).map(([t,v])=>[t,b64e(v)]))});sessionStorage.setItem("isp_s",j);if(ISPREM)localStorage.setItem("isp_s",j)}catch(e){}}
+function ispLock(){ISP=null;ISPK={};ISPU=null;try{sessionStorage.removeItem("isp_s");localStorage.removeItem("isp_s");localStorage.setItem("isp_rem","0")}catch(e){}ISPREM=false}
+async function ispRestore(){if(!D.ispE)return;let s=null;try{s=JSON.parse(sessionStorage.getItem("isp_s")||(ISPREM?localStorage.getItem("isp_s"):null))}catch(e){}if(!s||!s.k)return;
   try{const K={};for(const t in s.k)K[t]=b64d(s.k[t]);if(await ispOpen(K))ISPU={u:s.u,owner:!!s.o,tiers:ispTiersOf(K)};else ispLock()}catch(e){ispLock()}}
 async function ispUnlockOwner(pw){const E=D.ispE;if(!E||!E.o)return false;
   try{const priv=await ispPrivFrom(E.o.priv,pw),K={};for(const t in E.o.ks)K[t]=await ispUnwrapK(E.o.ks[t],priv);if(!(await ispOpen(K)))return false;ISPU={u:OWNER,owner:true,tiers:ispTiersOf(K)};ispStore();return true}catch(e){return false}}
@@ -1092,7 +1095,7 @@ const ispLinesBy=()=>{const by={};ISP.lines.forEach(l=>(by[l.br]=by[l.br]||[]).p
 function ispPageHTML(){
   const back=`<button onclick="ispBack()">← მთავარი გვერდი</button>`,H=`<div class="card"><h2>🌐 ინტერნეტ პროვაიდერები</h2>`;
   if(!D.ispE)return H+`<p class="note">ეს გვერდი ჯერ ჩართული არ არის.</p><div class="bar">${back}</div></div>`;
-  if(!ISP)return H+`<p class="note">გვერდზე წვდომა აქვთ მხოლოდ მომხმარებლებს, რომლებიც მთავარმა ადმინმა შექმნა. შეიყვანე შენი იუზერი და პაროლი.</p><div class="fm1"><label>იუზერი<input id="iu" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="ip" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispLogin()"></label></div><div class="bar" style="margin-top:12px"><button class="p" id="ispgo" onclick="ispLogin()">შესვლა</button>${back}</div></div>`;
+  if(!ISP)return H+`<p class="note">გვერდზე წვდომა აქვთ მხოლოდ მომხმარებლებს, რომლებიც მთავარმა ადმინმა შექმნა. შეიყვანე შენი იუზერი და პაროლი.</p><div class="fm1"><label>იუზერი<input id="iu" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="ip" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispLogin()"></label></div><p style="margin:10px 0 0"><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="irm" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p><div class="bar" style="margin-top:12px"><button class="p" id="ispgo" onclick="ispLogin()">შესვლა</button>${back}</div></div>`;
   const cnt={};ISP.lines.forEach(l=>cnt[l.t]=(cnt[l.t]||0)+1);
   return H+`<div class="bar">${back}<span class="note">👤 ${esc(ISPU.u)}</span>${role==="owner"&&ISPU.owner?`<button onclick="tab='isp';ispPg='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render()">✎ რედაქტირება</button>`:""}<button onclick="ispXls()">⬇ Excel</button><button onclick="ispOut()">გასვლა</button></div>
   <div class="bar" style="margin-top:12px"><button class="${ispView==="list"?"p":""}" onclick="ispView='list';render()">🏪 ფილიალები</button><button class="${ispView==="hist"?"p":""}" onclick="ispView='hist';render()">🕘 გადატანების ისტორია</button></div>
@@ -1106,7 +1109,7 @@ function ispHistHTML(own){const mv=[...ISP.moves].sort((a,b)=>String(b.d||"").lo
   if(!mv.length)return`<p class="note" style="margin-top:12px">ისტორია ჯერ ცარიელია</p>`;
   return`<div style="margin-top:12px">`+mv.map(m=>`<div class="ir"><span class="note">${esc(ispFd(m.d))}</span> ${ic[m.k]||"•"} ${ispChip(m.t)} ${m.k==="mv"?`<b>${esc(m.fl)}</b> → <b>${esc(m.tl)}</b>`:m.k==="add"?`დაემატა: <b>${esc(m.tl)}</b>`:m.k==="del"?`მოიხსნა: <b>${esc(m.fl)}</b>`:`<b>${esc(m.tl)}</b>: ${esc(m.ot||"?")} → ${esc(m.t)}`}${m.note?` <span class="note">· ${esc(m.note)}</span>`:""}${m.by?` <span class="note">· ${esc(m.by)}</span>`:""}${own?` <button class="d sm" onclick="ispMvDel('${m.id}')">✕</button>`:""}</div>`).join("")+`</div>`}
 async function ispLogin(){if(ispBusy)return;const u=($("#iu")||{}).value||"",pw=($("#ip")||{}).value||"";if(!u.trim()||!pw)return toast("შეიყვანე იუზერი და პაროლი");
-  ispBusy=true;const b=$("#ispgo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
+  ispSetRem(!!($("#irm")||{}).checked);ispBusy=true;const b=$("#ispgo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
   const attempt=async()=>{const E=D.ispE;if(!E)return false;const own=u.trim().toLowerCase()===OWNER,rec=own?E.o:(E.us||[]).find(x=>x.u.toLowerCase()===u.trim().toLowerCase());if(!rec)return false;
     try{const priv=await ispPrivFrom(rec.priv,pw),K={};for(const t in rec.ks)K[t]=await ispUnwrapK(rec.ks[t],priv);if(!K.v)return false;if(!(await ispOpen(K)))return false;ISPU={u:own?OWNER:rec.u,owner:own,tiers:ispTiersOf(K)};ispStore();return true}catch(e){return false}};
   let ok=await attempt();
@@ -1190,10 +1193,10 @@ async function ispAuth(u,pw){
   if(!ok&&!admin){try{const j=await(await fetch(BASE+"data.json?t="+Date.now(),{cache:"no-store"})).json();if(j.ispE){D.ispE=j.ispE;ok=await attempt()}}catch(e){}}
   return ok}
 function ispGate(){const d=$("#dlg");d.style.width="";
-  d.innerHTML=`<h2>🔐 ინტერნეტი</h2><p class="note">ინტერნეტის მონაცემების სანახავად შეიყვანე იუზერი და პაროლი.</p><div class="fm1"><label>იუზერი<input id="igu" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="igp" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispGateGo()"></label></div><div class="bar" style="margin-top:12px"><button class="p" id="iggo" onclick="ispGateGo()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  d.innerHTML=`<h2>🔐 ინტერნეტი</h2><p class="note">ინტერნეტის მონაცემების სანახავად შეიყვანე იუზერი და პაროლი.</p><div class="fm1"><label>იუზერი<input id="igu" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="igp" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispGateGo()"></label></div><p style="margin:10px 0 0"><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="igr" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p><div class="bar" style="margin-top:12px"><button class="p" id="iggo" onclick="ispGateGo()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
   d.showModal();noFill(["igu","igp"]);setTimeout(()=>{const e=$("#igu");e&&e.focus()},50)}
 async function ispGateGo(){if(ispBusy)return;const u=($("#igu")||{}).value||"",pw=($("#igp")||{}).value||"";if(!u.trim()||!pw)return toast("შეიყვანე იუზერი და პაროლი");
-  ispBusy=true;const b=$("#iggo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
+  ispSetRem(!!($("#igr")||{}).checked);ispBusy=true;const b=$("#iggo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
   const ok=await ispAuth(u,pw);ispBusy=false;
   if(ok){$("#dlg").close();brUpd();toast("კეთილი იყოს შენი მობრძანება")}
   else{if(b){b.disabled=false;b.textContent="შესვლა"}toast("არასწორი იუზერი ან პაროლი")}}
