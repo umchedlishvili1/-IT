@@ -260,7 +260,7 @@ const ssGet=k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)||"
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=ssGet("adm"),admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v12.4 · ინტერნეტი";
+let monthSet=0,pvm=0,visMode=false;const VER="v12.5 · ინტერნეტი";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];s.layout=s.layout.filter(x=>x!=="up");if(!o.branches)o.branches=seedBranches(o);if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
@@ -1089,7 +1089,9 @@ let _ispT=0;const ispSetQ=v=>{ispQ=v;ispShow=60;clearTimeout(_ispT);_ispT=setTim
 const ispMatch=(r,L,q)=>{if(!q)return true;const h=[r.b,r.n,r.l,r.a,...L.flatMap(l=>[l.t,l.ip,l.ab,l.ph,l.note])].join(" ").toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))};
 const ispBrandSel=()=>`<select onchange="ispB=this.value;ispShow=60;ispRl()"><option value="">ყველა ბრენდი</option>${[...new Set(ispBr().map(r=>r.b))].map(b=>`<option ${ispB===b?"selected":""}>${esc(b)}</option>`).join("")}</select>`;
 const ispTypeSel=()=>`<select onchange="ispT=this.value;ispShow=60;ispRl()"><option value="">ყველა პროვაიდერი</option>${ispTy().map(t=>`<option ${ispT===t?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
-const ispLinesBy=()=>{const by={};ISP.lines.forEach(l=>(by[l.br]=by[l.br]||[]).push(l));return by};
+const ispLk=l=>[l.t,ispNorm(l.ip),ispNorm(l.ab),ispNorm(l.ph)].join("|");
+function ispUniq(L){const seen=new Set(),full=new Set(L.filter(l=>l.ip||l.ab||l.ph).map(l=>l.t));return L.filter(l=>{if(!(l.ip||l.ab||l.ph)&&full.has(l.t))return false;const k=ispLk(l);if(seen.has(k))return false;seen.add(k);return true})}
+const ispLinesBy=()=>{const by={};ISP.lines.forEach(l=>(by[l.br]=by[l.br]||[]).push(l));for(const k in by)by[k]=ispUniq(by[k]);return by};
 
 /* --- მომხმარებლის გვერდი (ხედვა) --- */
 function ispPageHTML(){
@@ -1148,7 +1150,7 @@ async function ispEnableGo(){const pw=($("#isppw")||{}).value||"";if(!pw||!(awai
 async function ispUnlockGo(){const pw=($("#isppw")||{}).value||"";if(!pw)return;if(!(await ownerOk(pw)))return toast("პაროლი არასწორია");
   if(await ispUnlockOwner(pw)){render();toast("განიბლოკა")}else toast("ვერ გაიხსნა — ეს მონაცემები სხვა პაროლითაა დაშიფრული")}
 function ispBrTab(){return`<div class="bar"><input id="ispq" placeholder="ფილიალის ნომერი ან სახელი (მაგ. 12, ჯიპისი 4, ვაკე)" value="${esc(ispQ)}" oninput="ispSetQ(this.value)" style="flex:1;min-width:160px">${ispBrandSel()}${ispTypeSel()}<select onchange="ispF=this.value;ispShow=60;ispRl()"><option value="">ყველა</option><option value="with" ${ispF==="with"?"selected":""}>მხოლოდ ინტერნეტით</option><option value="without" ${ispF==="without"?"selected":""}>ინტერნეტის გარეშე</option></select></div>
-  <div class="bar" style="margin-top:10px"><span class="note" id="ispsc">მონიშნულია: ${ispSel.size}</span><select id="ispbt">${ispTy().map(t=>`<option>${esc(t)}</option>`).join("")}</select><button class="sm" onclick="ispBulk()">+ დამატება მონიშნულებზე</button><button class="sm" onclick="ispSel.clear();ispRl();ispSc()">მონიშვნის გასუფთავება</button><button class="sm" onclick="$('#ispxf').click()" title="სვეტები: ფილიალი, მისამართი, ინტერნეტი, IP, ვირტ. ნომერი">⬆ Excel იმპორტი</button><input type="file" id="ispxf" hidden accept=".xlsx,.xls,.csv" onchange="ispImpFile(this)"></div><div id="ispl" style="margin-top:8px">${ispListA()}</div>`}
+  <div class="bar" style="margin-top:10px"><span class="note" id="ispsc">მონიშნულია: ${ispSel.size}</span><select id="ispbt">${ispTy().map(t=>`<option>${esc(t)}</option>`).join("")}</select><button class="sm" onclick="ispBulk()">+ დამატება მონიშნულებზე</button><button class="sm" onclick="ispSel.clear();ispRl();ispSc()">მონიშვნის გასუფთავება</button><button class="sm" onclick="$('#ispxf').click()" title="სვეტები: ფილიალი, მისამართი, ინტერნეტი, IP, ვირტ. ნომერი">⬆ Excel იმპორტი</button><button class="sm" onclick="ispDedupeGo()" title="ერთნაირი ხაზების წაშლა">🧹 დუბლების წაშლა</button><input type="file" id="ispxf" hidden accept=".xlsx,.xls,.csv" onchange="ispImpFile(this)"></div><div id="ispl" style="margin-top:8px">${ispListA()}</div>`}
 const ispSc=()=>{const e=$("#ispsc");if(e)e.textContent="მონიშნულია: "+ispSel.size};
 function ispTgSel(id,on){on?ispSel.add(id):ispSel.delete(id);ispSc()}
 function ispListA(){const q=ispQ.trim().toLowerCase(),by=ispLinesBy();
@@ -1219,7 +1221,7 @@ async function ispGateGo(){if(ispBusy)return;const u=($("#igu")||{}).value||"",p
   else{if(b){b.disabled=false;b.textContent="შესვლა"}toast("არასწორი იუზერი ან პაროლი")}}
 function brNet(r){if(!D.ispE)return"";
   if(!ISP)return`<div class="bn" style="margin-top:6px"><button type="button" class="sm" onclick="ispGate()">🔒 🌐 ინტერნეტი</button></div>`;
-  const T=ISPU.tiers,L=ISP.lines.filter(l=>l.br===r.id);
+  const T=ISPU.tiers,L=ispUniq(ISP.lines.filter(l=>l.br===r.id));
   return`<div class="bn" style="margin-top:6px"><span class="note">🌐 ინტერნეტი:</span>`+(L.length?ispLinesHTML(L,T):`<span class="note">არ არის მიბმული</span>`)+`</div>`}
 
 /* --- ⬆ Excel იმპორტი: ფილიალი, მისამართი, ინტერნეტი (პროვაიდერი), IP, ვირტ. ნომერი (ჩართვის კოდი) --- */
@@ -1246,23 +1248,31 @@ function ispImpParse(wb){const P={rows:[],unm:[],types:[],over:true,total:0};
       if(!ispTy().some(x=>x===t)&&!P.types.includes(t))P.types.push(t);
       P.rows.push({br,t,ip,code})}}
   return P}
-function ispImpApply(rows,over,dry){const cnt={},res={add:0,upd:0,skip:0},now=ispToday(),by=me||OWNER;
-  for(const x of rows){const key=x.br.id+"|"+x.t,k=cnt[key]||0;cnt[key]=k+1;
-    const ex=ISP.lines.filter(l=>l.br===x.br.id&&l.t===x.t)[k];
-    if(ex){if(!over){res.skip++;continue}res.upd++;if(!dry){if(x.ip)ex.ip=x.ip;if(x.code)ex.ab=x.code}}
-    else{res.add++;if(!dry){const l={id:uid(),br:x.br.id,t:x.t,ip:x.ip,ab:x.code,ph:"",note:"",on:true};ISP.lines.push(l);ISP.moves.push({id:uid(),d:now,k:"add",line:l.id,t:x.t,fl:"",tl:ispBn(x.br),by})}}}
+function ispImpApply(rows,over,dry){const res={add:0,upd:0,same:0,skip:0,dup:0},now=ispToday(),by=me||OWNER,seen=new Set(),used=new Set(),extra=[],N=ispNorm;
+  for(const x of rows){const nk=x.br.id+"|"+x.t+"|"+N(x.ip)+"|"+N(x.code);if(seen.has(nk)){res.dup++;continue}seen.add(nk);
+    const pool=(dry?ISP.lines.concat(extra):ISP.lines).filter(l=>l.br===x.br.id&&l.t===x.t&&!used.has(l.id));
+    const same=pool.find(l=>(!x.ip||N(l.ip)===N(x.ip))&&(!x.code||N(l.ab)===N(x.code)));
+    if(same){used.add(same.id);res.same++;continue}
+    const ex=pool.find(l=>(x.ip&&N(l.ip)===N(x.ip))||(x.code&&N(l.ab)===N(x.code)))||pool[0];
+    if(ex){used.add(ex.id);if(!over){res.skip++;continue}res.upd++;if(!dry){if(x.ip)ex.ip=x.ip;if(x.code)ex.ab=x.code}continue}
+    res.add++;const l={id:uid(),br:x.br.id,t:x.t,ip:x.ip,ab:x.code,ph:"",note:"",on:true};used.add(l.id);
+    if(dry)extra.push(l);else{ISP.lines.push(l);ISP.moves.push({id:uid(),d:now,k:"add",line:l.id,t:x.t,fl:"",tl:ispBn(x.br),by})}}
   return res}
+function ispDedupe(){const by={};ISP.lines.forEach(l=>(by[l.br]=by[l.br]||[]).push(l));const keep=new Set();Object.values(by).forEach(a=>ispUniq(a).forEach(l=>keep.add(l.id)));const n=ISP.lines.length-keep.size;ISP.lines=ISP.lines.filter(l=>keep.has(l.id));return n}
+async function ispDedupeGo(){const n=ispDedupe();if(!n)return toast("დუბლიკატი არ არის");await ispCommit();render();toast("წაიშალა დუბლიკატი: "+n+" — გამოაქვეყნე 🚀")}
 function ispImpDlg(){const P=ISPIMP,d=$("#dlg");d.style.width="min(640px,96vw)";d.onclose=()=>{d.style.width=""};
-  const r=ispImpApply(P.rows,P.over,true),U=[...new Set(P.unm)];
-  d.innerHTML=`<h2>⬆ Excel იმპორტი</h2><p>წაკითხულია <b>${P.total}</b> სტრიქონი: ფილიალს მიება <b>${P.rows.length}</b>, ვერ მოიძებნა <b>${P.unm.length}</b>.</p>
-  <p>➕ დაემატება: <b>${r.add}</b> · 🔁 განახლდება: <b>${P.over?r.upd:0}</b>${P.over?"":` · ⏭ გამოტოვდება (უკვე არსებობს): <b>${r.skip}</b>`}</p>
+  const r=ispImpApply(P.rows,P.over,true),U=[...new Set(P.unm)],todo=r.add+(P.over?r.upd:0);
+  d.innerHTML=`<h2>⬆ Excel იმპორტი</h2><p>წაკითხულია <b>${P.total}</b> სტრიქონი: ფილიალს მიება <b>${P.rows.length}</b>, ვერ მოიძებნა <b>${P.unm.length}</b>${r.dup?`, განმეორებული ფაილში <b>${r.dup}</b>`:""}.</p>
+  <p>➕ ახალი: <b>${r.add}</b> · 🔁 შესწორდება: <b>${P.over?r.upd:0}</b> · ✔ უკვე არის (უცვლელი): <b>${r.same}</b>${P.over?"":` · ⏭ გამოტოვდება: <b>${r.skip}</b>`}</p>
   ${P.types.length?`<p class="note">ახალი პროვაიდერის ტიპები დაემატება: <b>${P.types.map(esc).join(", ")}</b></p>`:""}
-  <p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" ${P.over?"checked":""} onchange="ISPIMP.over=this.checked;ispImpDlg()">არსებული ხაზების განახლება (იგივე ფილიალი + პროვაიდერი)</label></p>
+  ${todo?"":`<p class="note"><b>ახალი ან შესაცვლელი არაფერია</b> — ყველაფერი უკვე შეტანილია.</p>`}
+  <p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" ${P.over?"checked":""} onchange="ISPIMP.over=this.checked;ispImpDlg()">განსხვავებული მონაცემის შესწორება (იგივე ფილიალი + პროვაიდერი)</label></p>
   ${U.length?`<details><summary class="note">ვერ მოიძებნა ფილიალი (${U.length}) — გამოტოვდება</summary><div class="note" style="margin-top:6px">${U.slice(0,60).map(esc).join("<br>")}${U.length>60?"<br>…":""}</div></details>`:""}
-  <div class="bar" style="margin-top:12px"><button class="p" ${P.rows.length?"":"disabled"} onclick="ispImpGo()">✅ შეტანა</button><button onclick="$('#dlg').close()">გაუქმება</button></div>`;
+  <div class="bar" style="margin-top:12px"><button class="p" ${todo||P.types.length?"":"disabled"} onclick="ispImpGo()">✅ შეტანა</button><button onclick="$('#dlg').close()">გაუქმება</button></div>`;
   if(!d.open)d.showModal()}
 async function ispImpGo(){const P=ISPIMP;if(!P)return;P.types.forEach(t=>{if(!ISP.types.includes(t))ISP.types.push(t)});
-  const r=ispImpApply(P.rows,P.over,false);await ispCommit();$("#dlg").close();ISPIMP=null;render();toast("დაემატა "+r.add+", განახლდა "+r.upd+(r.skip?", გამოტოვდა "+r.skip:"")+" — გამოაქვეყნე 🚀")}
+  const r=ispImpApply(P.rows,P.over,false),dd=ispDedupe();await ispCommit();$("#dlg").close();ISPIMP=null;render();
+  toast(r.add||r.upd||dd?"დაემატა "+r.add+", შესწორდა "+r.upd+(r.same?", უცვლელი "+r.same:"")+(dd?", წაიშალა დუბლი "+dd:"")+" — გამოაქვეყნე 🚀":"ახალი არაფერია — ყველაფერი უკვე შეტანილია")}
 function ispImpFile(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;if(!ISP||typeof XLSX==="undefined")return toast("Excel ბიბლიოთეკა ვერ ჩაიტვირთა");
   const fr=new FileReader();fr.onload=e=>{let P;try{P=ispImpParse(XLSX.read(e.target.result,{type:"array"}))}catch(x){return toast("ფაილის წაკითხვა ვერ მოხერხდა")}
     if(!P.total)return toast("ვერ ვიპოვე სვეტები: ფილიალი, ინტერნეტი, IP, ვირტ. ნომერი");ISPIMP=P;ispImpDlg()};fr.readAsArrayBuffer(f)}
