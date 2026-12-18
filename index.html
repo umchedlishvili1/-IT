@@ -260,7 +260,7 @@ const ssGet=k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)||"
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=ssGet("adm"),admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v12.2 · ინტერნეტი";
+let monthSet=0,pvm=0,visMode=false;const VER="v12.3 · ინტერნეტი";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];s.layout=s.layout.filter(x=>x!=="up");if(!o.branches)o.branches=seedBranches(o);if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
@@ -1104,7 +1104,7 @@ function ispListV(){const q=ispQ.trim().toLowerCase(),by=ispLinesBy();
   let rows=ispBr().filter(r=>by[r.id]).filter(r=>{const L=by[r.id];if(ispB&&r.b!==ispB)return false;if(ispT&&!L.some(l=>l.t===ispT))return false;return ispMatch(r,L,q)}).sort(ispSort);
   const tot=rows.length;rows=rows.slice(0,ispShow);if(!tot)return`<p class="note">ჩანაწერი ვერ მოიძებნა</p>`;
   const T=ISPU.tiers;
-  return`<p class="note">ნაპოვნია: <b>${tot}</b></p>`+rows.map(r=>`<div class="ir"><b>${esc(ispBn(r))}</b>${r.l?` <span class="note">${esc(r.l)}</span>`:""}${r.a?`<div class="note">📍 ${esc(r.a)}</div>`:""}${by[r.id].map(l=>`<div class="il">${ispChip(l.t)}${l.on===false?` <span class="note">(გამორთულია)</span>`:""}${T.i&&l.ip?` <span class="im" data-v="${esc(l.ip)}" onclick="ispCopy(this.dataset.v)" title="კოპირება">🌐 ${esc(l.ip)}</span>`:""}${T.n&&l.ab?` <span class="im">აბ. ${esc(l.ab)}</span>`:""}${T.n&&l.ph?(intl(l.ph)?` <a class="im" href="tel:+${intl(l.ph)}">📞 ${esc(fmtPh(l.ph))}</a>`:` <span class="im">📞 ${esc(l.ph)}</span>`):""}${l.note?` <span class="note">${esc(l.note)}</span>`:""}</div>`).join("")}</div>`).join("")+(tot>rows.length?`<div class="bar" style="margin-top:10px"><button onclick="ispShow+=60;ispRl()">მეტის ჩვენება (${tot-rows.length})</button></div>`:"")}
+  return`<p class="note">ნაპოვნია: <b>${tot}</b></p>`+rows.map(r=>`<div class="ir"><b>${esc(ispBn(r))}</b>${r.l?` <span class="note">${esc(r.l)}</span>`:""}${r.a?`<div class="note">📍 ${esc(r.a)}</div>`:""}${by[r.id].map(l=>`<div class="il">${ispChip(l.t)}${l.on===false?` <span class="note">(გამორთულია)</span>`:""}${T.i&&l.ip?` <span class="im" data-v="${esc(l.ip)}" onclick="ispCopy(this.dataset.v)" title="კოპირება">🌐 ${esc(l.ip)}</span>`:""}${T.n&&l.ab?` <span class="im">კოდი ${esc(l.ab)}</span>`:""}${T.n&&l.ph?(intl(l.ph)?` <a class="im" href="tel:+${intl(l.ph)}">📞 ${esc(fmtPh(l.ph))}</a>`:` <span class="im">📞 ${esc(l.ph)}</span>`):""}${l.note?` <span class="note">${esc(l.note)}</span>`:""}</div>`).join("")}</div>`).join("")+(tot>rows.length?`<div class="bar" style="margin-top:10px"><button onclick="ispShow+=60;ispRl()">მეტის ჩვენება (${tot-rows.length})</button></div>`:"")}
 function ispHistHTML(own){const mv=[...ISP.moves].sort((a,b)=>String(b.d||"").localeCompare(String(a.d||""))),ic={mv:"↪",add:"➕",del:"➖",ch:"🔁"};
   if(!mv.length)return`<p class="note" style="margin-top:12px">ისტორია ჯერ ცარიელია</p>`;
   return`<div style="margin-top:12px">`+mv.map(m=>`<div class="ir"><span class="note">${esc(ispFd(m.d))}</span> ${ic[m.k]||"•"} ${ispChip(m.t)} ${m.k==="mv"?`<b>${esc(m.fl)}</b> → <b>${esc(m.tl)}</b>`:m.k==="add"?`დაემატა: <b>${esc(m.tl)}</b>`:m.k==="del"?`მოიხსნა: <b>${esc(m.fl)}</b>`:`<b>${esc(m.tl)}</b>: ${esc(m.ot||"?")} → ${esc(m.t)}`}${m.note?` <span class="note">· ${esc(m.note)}</span>`:""}${m.by?` <span class="note">· ${esc(m.by)}</span>`:""}${own?` <button class="d sm" onclick="ispMvDel('${m.id}')">✕</button>`:""}</div>`).join("")+`</div>`}
@@ -1131,7 +1131,7 @@ async function ispEnableGo(){const pw=($("#isppw")||{}).value||"";if(!pw||!(awai
 async function ispUnlockGo(){const pw=($("#isppw")||{}).value||"";if(!pw)return;if(!(await ownerOk(pw)))return toast("პაროლი არასწორია");
   if(await ispUnlockOwner(pw)){render();toast("განიბლოკა")}else toast("ვერ გაიხსნა — ეს მონაცემები სხვა პაროლითაა დაშიფრული")}
 function ispBrTab(){return`<div class="bar"><input id="ispq" placeholder="ძებნა: ფილიალი, პროვაიდერი, IP…" value="${esc(ispQ)}" oninput="ispSetQ(this.value)" style="flex:1;min-width:160px">${ispBrandSel()}${ispTypeSel()}<select onchange="ispF=this.value;ispShow=60;ispRl()"><option value="">ყველა</option><option value="with" ${ispF==="with"?"selected":""}>მხოლოდ ინტერნეტით</option><option value="without" ${ispF==="without"?"selected":""}>ინტერნეტის გარეშე</option></select></div>
-  <div class="bar" style="margin-top:10px"><span class="note" id="ispsc">მონიშნულია: ${ispSel.size}</span><select id="ispbt">${ispTy().map(t=>`<option>${esc(t)}</option>`).join("")}</select><button class="sm" onclick="ispBulk()">+ დამატება მონიშნულებზე</button><button class="sm" onclick="ispSel.clear();ispRl();ispSc()">მონიშვნის გასუფთავება</button></div><div id="ispl" style="margin-top:8px">${ispListA()}</div>`}
+  <div class="bar" style="margin-top:10px"><span class="note" id="ispsc">მონიშნულია: ${ispSel.size}</span><select id="ispbt">${ispTy().map(t=>`<option>${esc(t)}</option>`).join("")}</select><button class="sm" onclick="ispBulk()">+ დამატება მონიშნულებზე</button><button class="sm" onclick="ispSel.clear();ispRl();ispSc()">მონიშვნის გასუფთავება</button><button class="sm" onclick="$('#ispxf').click()" title="სვეტები: ფილიალი, მისამართი, ინტერნეტი, IP, ვირტ. ნომერი">⬆ Excel იმპორტი</button><input type="file" id="ispxf" hidden accept=".xlsx,.xls,.csv" onchange="ispImpFile(this)"></div><div id="ispl" style="margin-top:8px">${ispListA()}</div>`}
 const ispSc=()=>{const e=$("#ispsc");if(e)e.textContent="მონიშნულია: "+ispSel.size};
 function ispTgSel(id,on){on?ispSel.add(id):ispSel.delete(id);ispSc()}
 function ispListA(){const q=ispQ.trim().toLowerCase(),by=ispLinesBy();
@@ -1141,7 +1141,7 @@ function ispListA(){const q=ispQ.trim().toLowerCase(),by=ispLinesBy();
 async function ispBulk(){if(!ispSel.size)return toast("ჯერ მონიშნე ფილიალები");const t=$("#ispbt").value,now=ispToday(),by=me||OWNER;let n=0;
   for(const id of ispSel){const r=ispBr().find(x=>x.id===id);if(!r)continue;if(ISP.lines.some(l=>l.br===id&&l.t===t))continue;const l={id:uid(),br:id,t,ip:"",ab:"",ph:"",note:"",on:true};ISP.lines.push(l);ISP.moves.push({id:uid(),d:now,k:"add",line:l.id,t,fl:"",tl:ispBn(r),by});n++}
   ispSel.clear();await ispCommit();render();toast("დაემატა: "+n+" ფილიალზე — გამოაქვეყნე 🚀")}
-const ispRowHTML=l=>`<div class="ier" data-id="${esc(l.id)}" style="border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:8px"><div class="bar" style="flex-wrap:nowrap"><select class="lt" style="flex:1;min-width:0">${ispTy().map(t=>`<option ${t===l.t?"selected":""}>${esc(t)}</option>`).join("")}</select><label class="c" style="display:inline-flex;padding:4px 8px"><input type="checkbox" class="lo" ${l.on!==false?"checked":""}>აქტიური</label><button type="button" class="d sm" onclick="this.closest('.ier').remove()" title="მოხსნა">✕</button></div><div class="fm" style="margin-top:8px"><label>IP<input class="li" value="${esc(l.ip||"")}" placeholder="მაგ. 10.10.1.5" autocomplete="off"></label><label>აბონენტის №<input class="la" value="${esc(l.ab||"")}" autocomplete="off"></label><label>ტელეფონი (SIM)<input class="lp" inputmode="tel" value="${esc(l.ph||"")}" autocomplete="off"></label><label>შენიშვნა<input class="ln" value="${esc(l.note||"")}" autocomplete="off"></label></div></div>`;
+const ispRowHTML=l=>`<div class="ier" data-id="${esc(l.id)}" style="border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:8px"><div class="bar" style="flex-wrap:nowrap"><select class="lt" style="flex:1;min-width:0">${ispTy().map(t=>`<option ${t===l.t?"selected":""}>${esc(t)}</option>`).join("")}</select><label class="c" style="display:inline-flex;padding:4px 8px"><input type="checkbox" class="lo" ${l.on!==false?"checked":""}>აქტიური</label><button type="button" class="d sm" onclick="this.closest('.ier').remove()" title="მოხსნა">✕</button></div><div class="fm" style="margin-top:8px"><label>IP<input class="li" value="${esc(l.ip||"")}" placeholder="მაგ. 10.10.1.5" autocomplete="off"></label><label>ჩართვის კოდი (ვირტ. №)<input class="la" value="${esc(l.ab||"")}" autocomplete="off"></label><label>ტელეფონი (SIM)<input class="lp" inputmode="tel" value="${esc(l.ph||"")}" autocomplete="off"></label><label>შენიშვნა<input class="ln" value="${esc(l.note||"")}" autocomplete="off"></label></div></div>`;
 function ispEdit(id){const r=ispBr().find(x=>x.id===id);if(!r)return;const L=ISP.lines.filter(l=>l.br===id),d=$("#dlg");d.style.width="min(760px,96vw)";d.onclose=()=>{d.style.width=""};
   d.innerHTML=`<h2>🌐 ${esc(ispBl(r))}</h2>${r.a?`<p class="note">📍 ${esc(r.a)}</p>`:""}<div id="isprows">${L.map(ispRowHTML).join("")||`<p class="note" id="ispnone">ინტერნეტი ჯერ მიბმული არ არის — აირჩიე პროვაიდერი ქვემოთ.</p>`}</div><p class="note" style="margin:12px 0 4px">დაამატე პროვაიდერი:</p><div class="bar">${ispTy().map(t=>`<button type="button" class="sm" data-t="${esc(t)}" onclick="ispAddRow(this.dataset.t)">+ ${esc(t)}</button>`).join("")}</div><div class="bar" style="margin-top:14px"><button class="p" onclick="ispEditSave('${id}')">შენახვა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;d.showModal()}
 function ispAddRow(t){const n=$("#ispnone");if(n)n.remove();const c=$("#isprows");if(c)c.insertAdjacentHTML("beforeend",ispRowHTML({id:uid(),t,on:true}))}
@@ -1152,7 +1152,7 @@ async function ispEditSave(brId){const r=ispBr().find(x=>x.id===brId),now=ispTod
   await ispCommit();$("#dlg").close();render();toast("შენახულია — გამოაქვეყნე 🚀")}
 const ispLM=()=>{const m=new Map();ispBr().forEach(r=>{let k=ispBl(r);if(m.has(k))k+=" #"+r.id.slice(-3);m.set(k,r.id)});return m};
 const ispDL=()=>`<datalist id="isp_dl">${[...ispLM().keys()].map(k=>`<option value="${esc(k)}">`).join("")}</datalist>`;
-function ispMvLines(){const m=ispLM(),id=m.get(($("#mvf")||{}).value||""),sel=$("#mvl");if(!sel)return;const L=id?ISP.lines.filter(l=>l.br===id):[];sel.innerHTML=L.length?L.map(l=>`<option value="${esc(l.id)}">${esc(l.t+(l.ip?" · "+l.ip:"")+(l.ab?" · აბ. "+l.ab:""))}</option>`).join(""):`<option value="">— აირჩიე ფილიალი, რომელსაც ინტერნეტი აქვს —</option>`}
+function ispMvLines(){const m=ispLM(),id=m.get(($("#mvf")||{}).value||""),sel=$("#mvl");if(!sel)return;const L=id?ISP.lines.filter(l=>l.br===id):[];sel.innerHTML=L.length?L.map(l=>`<option value="${esc(l.id)}">${esc(l.t+(l.ip?" · "+l.ip:"")+(l.ab?" · კოდი "+l.ab:""))}</option>`).join(""):`<option value="">— აირჩიე ფილიალი, რომელსაც ინტერნეტი აქვს —</option>`}
 function ispMoveDlg(brId,lineId){const r=brId?ispBr().find(x=>x.id===brId):null,d=$("#dlg");d.style.width="min(560px,96vw)";d.onclose=()=>{d.style.width=""};
   d.innerHTML=`<h2>↪ ინტერნეტის გადატანა</h2><p class="note">მაგ.: დეპო 2-დან ჯეოსელი 3G გადავიდა ჯიპისი 4-ში. ხაზი ახალ ფილიალზე გადაიტანება და ისტორიაში ჩაიწერება.</p><div class="fm1"><label>საიდან (ფილიალი)<input id="mvf" list="isp_dl" value="${esc(r?ispBl(r):"")}" oninput="ispMvLines()" autocomplete="off"></label><label>რომელი ინტერნეტი<select id="mvl"></select></label><label>სად გადავიდა (ფილიალი)<input id="mvt" list="isp_dl" autocomplete="off" placeholder="დაიწყე ბრენდის ან ნომრის წერა"></label><label>თარიღი<input id="mvd" type="date" value="${ispToday()}"></label><label>შენიშვნა<input id="mvn" autocomplete="off"></label></div>${ispDL()}<div class="bar" style="margin-top:14px"><button class="p" onclick="ispMoveGo()">გადატანა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
   d.showModal();ispMvLines();if(lineId){const s=$("#mvl");if(s)s.value=lineId}}
@@ -1203,7 +1203,52 @@ async function ispGateGo(){if(ispBusy)return;const u=($("#igu")||{}).value||"",p
 function brNet(r){if(!D.ispE)return"";
   if(!ISP)return`<div class="bn" style="margin-top:6px"><button type="button" class="sm" onclick="ispGate()">🔒 🌐 ინტერნეტი</button></div>`;
   const T=ISPU.tiers,L=ISP.lines.filter(l=>l.br===r.id);
-  return`<div class="bn" style="margin-top:6px"><span class="note">🌐 ინტერნეტი:</span> `+(L.length?L.map(l=>`<div class="il">${ispChip(l.t)}${l.on===false?` <span class="note">(გამორთულია)</span>`:""}${T.i&&l.ip?` <span class="im" data-v="${esc(l.ip)}" onclick="ispCopy(this.dataset.v)" title="კოპირება">🌐 ${esc(l.ip)}</span>`:""}${T.n&&l.ab?` <span class="im">აბ. ${esc(l.ab)}</span>`:""}${T.n&&l.ph?(intl(l.ph)?` <a class="im" href="tel:+${intl(l.ph)}">📞 ${esc(fmtPh(l.ph))}</a>`:` <span class="im">📞 ${esc(l.ph)}</span>`):""}${l.note?` <span class="note">${esc(l.note)}</span>`:""}</div>`).join(""):`<span class="note">არ არის მიბმული</span>`)+`</div>`}
+  return`<div class="bn" style="margin-top:6px"><span class="note">🌐 ინტერნეტი:</span> `+(L.length?L.map(l=>`<div class="il">${ispChip(l.t)}${l.on===false?` <span class="note">(გამორთულია)</span>`:""}${T.i&&l.ip?` <span class="im" data-v="${esc(l.ip)}" onclick="ispCopy(this.dataset.v)" title="კოპირება">🌐 ${esc(l.ip)}</span>`:""}${T.n&&l.ab?` <span class="im">კოდი ${esc(l.ab)}</span>`:""}${T.n&&l.ph?(intl(l.ph)?` <a class="im" href="tel:+${intl(l.ph)}">📞 ${esc(fmtPh(l.ph))}</a>`:` <span class="im">📞 ${esc(l.ph)}</span>`):""}${l.note?` <span class="note">${esc(l.note)}</span>`:""}</div>`).join(""):`<span class="note">არ არის მიბმული</span>`)+`</div>`}
+
+/* --- ⬆ Excel იმპორტი: ფილიალი, მისამართი, ინტერნეტი (პროვაიდერი), IP, ვირტ. ნომერი (ჩართვის კოდი) --- */
+let ISPIMP=null;
+const ispNorm=s=>String(s==null?"":s).toLowerCase().replace(/[\s.,;:()\[\]"'«»\-–—_\/\\№#]+/g,"");
+const ISP_AL={silknet:"სილქნეტი",სილქნეტი:"სილქნეტი",სილქნეთი:"სილქნეტი",magti:"მაგთი",magticom:"მაგთი",მაგთი:"მაგთი",მაგთიკომი:"მაგთი"};
+function ispProvType(raw){const n=ispNorm(raw);if(!n)return"";const ex=ispTy().find(t=>ispNorm(t)===n);if(ex)return ex;const a=ISP_AL[n];if(a&&ispTy().includes(a))return a;return a||String(raw).trim()}
+function ispFindBr(name,addr){const R=ispBr(),nm=String(name||"").trim(),m=nm.match(/^(.*?)\s*(\d+)\s*(?:[\(\[]\s*(.*?)\s*[\)\]])?\s*$/);
+  if(m&&m[1]){const b=ispNorm(m[1]),n=+m[2],c=R.filter(r=>ispNorm(r.b)===b&&r.n===n);
+    if(c.length===1)return c[0];if(c.length>1){const lb=ispNorm(m[3]||"");return c.find(r=>lb&&ispNorm(r.l).includes(lb))||c[0]}}
+  const an=ispNorm(addr);if(an.length>=8){const c=R.filter(r=>{const x=ispNorm(r.a);return x.length>=8&&(x===an||x.includes(an)||an.includes(x))});if(c.length===1)return c[0]}
+  return null}
+function ispImpParse(wb){const P={rows:[],unm:[],types:[],over:true,total:0};
+  for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:""});let hi=-1,C={};
+    for(let i=0;i<Math.min(A.length,25)&&hi<0;i++){const c={};A[i].forEach((v,j)=>{const h=String(v).toLowerCase();
+        if(c.b==null&&/ფილიალ/.test(h))c.b=j;else if(c.a==null&&/მისამართ/.test(h))c.a=j;else if(c.p==null&&/ინტერნეტ|პროვაიდერ|provider/.test(h))c.p=j;
+        else if(c.i==null&&/(^|[^a-zა-ჰ])ip([^a-zა-ჰ]|$)/.test(h))c.i=j;else if(c.c==null&&/ვირტ|ჩართვ|კოდ|ნომერ/.test(h))c.c=j});
+      if(c.b!=null&&(c.i!=null||c.p!=null||c.c!=null)){hi=i;C=c}}
+    if(hi<0)continue;
+    for(let i=hi+1;i<A.length;i++){const r=A[i],g=k=>k==null?"":String(r[k]==null?"":r[k]).trim(),name=g(C.b);if(!name)continue;
+      const prov=g(C.p),ip=g(C.i),code=g(C.c);if(!prov&&!ip&&!code)continue;P.total++;
+      const br=ispFindBr(name,g(C.a));if(!br){P.unm.push(name);continue}
+      let t=ispProvType(prov);if(!t)t=ispTy().includes("სხვა")?"სხვა":ispTy()[0];
+      if(!ispTy().some(x=>x===t)&&!P.types.includes(t))P.types.push(t);
+      P.rows.push({br,t,ip,code})}}
+  return P}
+function ispImpApply(rows,over,dry){const cnt={},res={add:0,upd:0,skip:0},now=ispToday(),by=me||OWNER;
+  for(const x of rows){const key=x.br.id+"|"+x.t,k=cnt[key]||0;cnt[key]=k+1;
+    const ex=ISP.lines.filter(l=>l.br===x.br.id&&l.t===x.t)[k];
+    if(ex){if(!over){res.skip++;continue}res.upd++;if(!dry){if(x.ip)ex.ip=x.ip;if(x.code)ex.ab=x.code}}
+    else{res.add++;if(!dry){const l={id:uid(),br:x.br.id,t:x.t,ip:x.ip,ab:x.code,ph:"",note:"",on:true};ISP.lines.push(l);ISP.moves.push({id:uid(),d:now,k:"add",line:l.id,t:x.t,fl:"",tl:ispBn(x.br),by})}}}
+  return res}
+function ispImpDlg(){const P=ISPIMP,d=$("#dlg");d.style.width="min(640px,96vw)";d.onclose=()=>{d.style.width=""};
+  const r=ispImpApply(P.rows,P.over,true),U=[...new Set(P.unm)];
+  d.innerHTML=`<h2>⬆ Excel იმპორტი</h2><p>წაკითხულია <b>${P.total}</b> სტრიქონი: ფილიალს მიება <b>${P.rows.length}</b>, ვერ მოიძებნა <b>${P.unm.length}</b>.</p>
+  <p>➕ დაემატება: <b>${r.add}</b> · 🔁 განახლდება: <b>${P.over?r.upd:0}</b>${P.over?"":` · ⏭ გამოტოვდება (უკვე არსებობს): <b>${r.skip}</b>`}</p>
+  ${P.types.length?`<p class="note">ახალი პროვაიდერის ტიპები დაემატება: <b>${P.types.map(esc).join(", ")}</b></p>`:""}
+  <p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" ${P.over?"checked":""} onchange="ISPIMP.over=this.checked;ispImpDlg()">არსებული ხაზების განახლება (იგივე ფილიალი + პროვაიდერი)</label></p>
+  ${U.length?`<details><summary class="note">ვერ მოიძებნა ფილიალი (${U.length}) — გამოტოვდება</summary><div class="note" style="margin-top:6px">${U.slice(0,60).map(esc).join("<br>")}${U.length>60?"<br>…":""}</div></details>`:""}
+  <div class="bar" style="margin-top:12px"><button class="p" ${P.rows.length?"":"disabled"} onclick="ispImpGo()">✅ შეტანა</button><button onclick="$('#dlg').close()">გაუქმება</button></div>`;
+  if(!d.open)d.showModal()}
+async function ispImpGo(){const P=ISPIMP;if(!P)return;P.types.forEach(t=>{if(!ISP.types.includes(t))ISP.types.push(t)});
+  const r=ispImpApply(P.rows,P.over,false);await ispCommit();$("#dlg").close();ISPIMP=null;render();toast("დაემატა "+r.add+", განახლდა "+r.upd+(r.skip?", გამოტოვდა "+r.skip:"")+" — გამოაქვეყნე 🚀")}
+function ispImpFile(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;if(!ISP||typeof XLSX==="undefined")return toast("Excel ბიბლიოთეკა ვერ ჩაიტვირთა");
+  const fr=new FileReader();fr.onload=e=>{let P;try{P=ispImpParse(XLSX.read(e.target.result,{type:"array"}))}catch(x){return toast("ფაილის წაკითხვა ვერ მოხერხდა")}
+    if(!P.total)return toast("ვერ ვიპოვე სვეტები: ფილიალი, ინტერნეტი, IP, ვირტ. ნომერი");ISPIMP=P;ispImpDlg()};fr.readAsArrayBuffer(f)}
 
 const ispBtn=()=>(D.ispE||role==="owner")?`<button onclick="goIsp()">🌐 ინტერნეტი</button>`:"";
 
