@@ -259,7 +259,7 @@ const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=sessionStorage.getItem("adm")||"",admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v12.0 · ინტერნეტი";
+let monthSet=0,pvm=0,visMode=false;const VER="v12.1 · ინტერნეტი";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];s.layout=s.layout.filter(x=>x!=="up");if(!o.branches)o.branches=seedBranches(o);if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
@@ -368,7 +368,7 @@ function brOut(){
   if(!brQ.trim())return h+`<p class="note" style="margin:10px 0 0">ჩაწერე ფილიალის ნომერი ან რამდენიმე სიტყვა (ბრენდი, სახელი, მისამართი) — თანმიმდევრობას მნიშვნელობა არ აქვს, მაგ. „დეპო 12“ ან „ვაკე ჯიპისი“. ერთი და იგივე ნომერი რამდენიმე ბრენდს შეიძლება ჰქონდეს — საჭიროების შემთხვევაში აირჩიე ბრენდი.</p>`;
   const {list,exact}=brFind();
   if(!list.length)return h+`<p class="note" style="margin:10px 0 0">ვერაფერი მოიძებნა${brBr?` ბრენდში „${esc(brBr)}“`:""}.</p>`;
-  return h+`<div class="brl">`+list.map(r=>`<div class="br1${exact?" hit":""}"><div class="in"><b>${esc(r.b)}${r.n!=null?" "+r.n:""}${r.e==="x"?` <span class="pill" style="background:#fee2e2;color:#b91c1c;margin-left:6px">დაიხურა</span>`:""}</b>${r.l?`<div class="m">${esc(r.l)}</div>`:""}<div class="ad">📍 ${esc(r.a)}</div>${brIT(r)}</div><div class="bt"><a class="btn p" target="_blank" rel="noopener" href="${brDir(r)}">🧭 გზა</a>${brDial(r)?`<a class="btn g brcall" data-num="0322911900,${brDial(r)}" href="tel:0322911900,${brDial(r)}">📞 დარეკვა ფილიალში</a>`:""}${brItBtn(r)}</div></div>`).join("")+`</div>`}
+  return h+`<div class="brl">`+list.map(r=>`<div class="br1${exact?" hit":""}"><div class="in"><b>${esc(r.b)}${r.n!=null?" "+r.n:""}${r.e==="x"?` <span class="pill" style="background:#fee2e2;color:#b91c1c;margin-left:6px">დაიხურა</span>`:""}</b>${r.l?`<div class="m">${esc(r.l)}</div>`:""}<div class="ad">📍 ${esc(r.a)}</div>${brIT(r)}${brNet(r)}</div><div class="bt"><a class="btn p" target="_blank" rel="noopener" href="${brDir(r)}">🧭 გზა</a>${brDial(r)?`<a class="btn g brcall" data-num="0322911900,${brDial(r)}" href="tel:0322911900,${brDial(r)}">📞 დარეკვა ფილიალში</a>`:""}${brItBtn(r)}</div></div>`).join("")+`</div>`}
 document.addEventListener("click",e=>{
   const a=e.target.closest&&e.target.closest("a.brcall");if(!a)return;
   const n=a.dataset.num,t=$("#ts");
@@ -1181,6 +1181,26 @@ async function ispPwGo(i){const pw=$("#rpw").value||"";if(pw.length<6)return toa
 function ispRenDlg(i){const U=D.ispE.us[i],d=$("#dlg");d.style.width="";d.innerHTML=`<h2>✏ იუზერის შეცვლა</h2><div class="fm1"><label>ახალი იუზერი<input id="rnu" value="${esc(U.u)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><div class="bar" style="margin-top:12px"><button class="p" onclick="ispRenGo(${i})">შენახვა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;d.showModal()}
 function ispRenGo(i){const U=D.ispE.us[i],u=($("#rnu").value||"").trim();if(u.length<3)return toast("მინ. 3 სიმბოლო");if(u.toLowerCase()!==U.u.toLowerCase()&&ispTaken(u))return toast("ასეთი იუზერი უკვე არსებობს");U.u=u;save();$("#dlg").close();render();toast("იუზერი შეიცვალა — გამოაქვეყნე 🚀")}
 async function ispUserDel(i){const U=D.ispE.us[i];if(!confirm("წავშალო მომხმარებელი "+U.u+"? მისი წვდომის გასაღებები განახლდება."))return;const ts=Object.keys(U.ks);D.ispE.us.splice(i,1);toast("ვაახლებ გასაღებებს…");for(const t of ts)await ispRotate(t);save();render();toast("წაიშალა — გამოაქვეყნე 🚀")}
+
+/* --- 🌐 ინტერნეტის ველი ფილიალის ბარათზე (დაპაროლებული) --- */
+async function ispAuth(u,pw){
+  const attempt=async()=>{const E=D.ispE;if(!E)return false;const own=u.trim().toLowerCase()===OWNER,rec=own?E.o:(E.us||[]).find(x=>x.u.toLowerCase()===u.trim().toLowerCase());if(!rec)return false;
+    try{const priv=await ispPrivFrom(rec.priv,pw),K={};for(const t in rec.ks)K[t]=await ispUnwrapK(rec.ks[t],priv);if(!K.v)return false;if(!(await ispOpen(K)))return false;ISPU={u:own?OWNER:rec.u,owner:own,tiers:ispTiersOf(K)};ispStore();return true}catch(e){return false}};
+  let ok=await attempt();
+  if(!ok&&!admin){try{const j=await(await fetch(BASE+"data.json?t="+Date.now(),{cache:"no-store"})).json();if(j.ispE){D.ispE=j.ispE;ok=await attempt()}}catch(e){}}
+  return ok}
+function ispGate(){const d=$("#dlg");d.style.width="";
+  d.innerHTML=`<h2>🔐 ინტერნეტი</h2><p class="note">ინტერნეტის მონაცემების სანახავად შეიყვანე იუზერი და პაროლი.</p><div class="fm1"><label>იუზერი<input id="igu" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="igp" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispGateGo()"></label></div><div class="bar" style="margin-top:12px"><button class="p" id="iggo" onclick="ispGateGo()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  d.showModal();noFill(["igu","igp"]);setTimeout(()=>{const e=$("#igu");e&&e.focus()},50)}
+async function ispGateGo(){if(ispBusy)return;const u=($("#igu")||{}).value||"",pw=($("#igp")||{}).value||"";if(!u.trim()||!pw)return toast("შეიყვანე იუზერი და პაროლი");
+  ispBusy=true;const b=$("#iggo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
+  const ok=await ispAuth(u,pw);ispBusy=false;
+  if(ok){$("#dlg").close();brUpd();toast("კეთილი იყოს შენი მობრძანება")}
+  else{if(b){b.disabled=false;b.textContent="შესვლა"}toast("არასწორი იუზერი ან პაროლი")}}
+function brNet(r){if(!D.ispE)return"";
+  if(!ISP)return`<div class="bn" style="margin-top:6px"><button type="button" class="sm" onclick="ispGate()">🔒 🌐 ინტერნეტი</button></div>`;
+  const T=ISPU.tiers,L=ISP.lines.filter(l=>l.br===r.id);
+  return`<div class="bn" style="margin-top:6px"><span class="note">🌐 ინტერნეტი:</span> `+(L.length?L.map(l=>`<div class="il">${ispChip(l.t)}${l.on===false?` <span class="note">(გამორთულია)</span>`:""}${T.i&&l.ip?` <span class="im" data-v="${esc(l.ip)}" onclick="ispCopy(this.dataset.v)" title="კოპირება">🌐 ${esc(l.ip)}</span>`:""}${T.n&&l.ab?` <span class="im">აბ. ${esc(l.ab)}</span>`:""}${T.n&&l.ph?(intl(l.ph)?` <a class="im" href="tel:+${intl(l.ph)}">📞 ${esc(fmtPh(l.ph))}</a>`:` <span class="im">📞 ${esc(l.ph)}</span>`):""}${l.note?` <span class="note">${esc(l.note)}</span>`:""}</div>`).join(""):`<span class="note">არ არის მიბმული</span>`)+`</div>`}
 
 const ispBtn=()=>(D.ispE||role==="owner")?`<button onclick="goIsp()">🌐 ინტერნეტი</button>`:"";
 
