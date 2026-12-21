@@ -242,6 +242,27 @@ dialog{max-width:calc(100vw - 16px);max-height:calc(100vh - 24px);max-height:cal
 .ic{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:hsla(var(--h),70%,50%,.18);border:1px solid hsla(var(--h),70%,50%,.55)}
 .im{display:inline-block;padding:3px 9px;border-radius:8px;font-size:13px;background:var(--bg);border:1px solid var(--bd);margin:2px 4px 2px 0;color:inherit;text-decoration:none;word-break:break-all}
 .ir{padding:12px 0;border-bottom:1px solid var(--bd)}.il{margin-top:6px}
+
+/* ===== 🌐 ქსელის სტილი (ინტერნეტის გვერდი) ===== */
+#netbg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
+body.net{--bg:#050b14;--card:rgba(10,19,32,.74);--tx:#e6f1ff;--mu:#8aa0bd;--pr:#2dd4bf;--pr2:#0f766e;--bd:rgba(45,212,191,.22);--hl:rgba(45,212,191,.14);--sh:0 0 0 1px rgba(45,212,191,.12),0 12px 40px rgba(0,0,0,.55);color-scheme:dark;
+ background:radial-gradient(1100px 650px at 12% -8%,#0b3142 0,transparent 60%),radial-gradient(900px 600px at 112% 8%,#1b1456 0,transparent 55%),linear-gradient(#050b14,#070f1c)!important}
+body.net::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(45,212,191,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(45,212,191,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%)}
+body.net #app{position:relative;z-index:1}
+body.net .card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--bd)}
+body.net .card>h2{letter-spacing:.3px;text-shadow:0 0 18px rgba(45,212,191,.45)}
+body.net .card>h2::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e;margin-right:10px;vertical-align:middle;animation:netled 1.8s ease-in-out infinite}
+@keyframes netled{0%,100%{opacity:1}50%{opacity:.35}}
+body.net .ir{position:relative;padding:12px 14px;margin:8px 0;border:1px solid rgba(45,212,191,.16);border-left:3px solid var(--pr);border-radius:12px;background:linear-gradient(90deg,rgba(45,212,191,.08),rgba(10,19,32,.25) 60%);transition:box-shadow .2s,border-color .2s}
+body.net .ir:hover{border-color:rgba(45,212,191,.5);box-shadow:0 0 20px rgba(45,212,191,.16)}
+body.net .ic{box-shadow:0 0 12px hsla(var(--h),80%,55%,.28)}
+body.net .il>.ic::before{content:"●";font-size:9px;margin-right:6px;color:hsl(var(--h),85%,62%);text-shadow:0 0 8px hsl(var(--h),90%,60%)}
+body.net .idt{padding:8px 12px;border-left:2px dashed rgba(45,212,191,.35);background:rgba(45,212,191,.05);border-radius:0 10px 10px 0;font-variant-numeric:tabular-nums}
+body.net .im{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#7ff5e3}
+body.net input,body.net select{background:rgba(5,11,20,.7);border-color:rgba(45,212,191,.28);color:var(--tx)}
+body.net input:focus,body.net select:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px rgba(45,212,191,.18)}
+body.net dialog{background:#0b1421;color:var(--tx);border:1px solid var(--bd)}
+@media print{#netbg{display:none!important}}
 </style></head><body class="lock"><div id="gate"><button type="button" class="thb thg" onclick="thTog()" title="დარქ მოუდი" aria-label="დარქ მოუდი"></button><form class="gc" onsubmit="gateGo();return false"><div class="gi">🔐</div><h2>შესვლა</h2><p class="note">საიტზე შესასვლელად შეიყვანე იუზერი და პაროლი. ეს მხოლოდ ერთხელ მოგეთხოვება ამ მოწყობილობაზე (ბრაუზერის მონაცემების გასუფთავებამდე).</p><input id="gu" placeholder="იუზერი" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="gp" type="password" placeholder="პაროლი" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true"><div id="ge" class="ge"></div><button class="p" type="submit">შესვლა</button></form></div><div class="w" id="app"></div><dialog id="dlg"></dialog><div id="ts"></div>
 <script>
 /* ===== აპის პარამეტრები =====
@@ -256,11 +277,13 @@ const DEFAULT={"employees":[{"id":"e1","name":"შალვა გაგნი�
 const HASH="e5ca42feb9c4fb1db7180246bd2557befccb85890877ff64f33d194d275740e0";
 const MN=["იანვარი","თებერვალი","მარტი","აპრილი","მაისი","ივნისი","ივლისი","აგვისტო","სექტემბერი","ოქტომბერი","ნოემბერი","დეკემბერი"];
 const WD=["ორშ","სამ","ოთხ","ხუთ","პარ","შაბ","კვი"],WF=["ორშაბათი","სამშაბათი","ოთხშაბათი","ხუთშაბათი","პარასკევი","შაბათი","კვირა"];
-const ssGet=k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)||""}catch(e){return""}};
+const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+const fidOn=()=>lsGet("fid_on")==="1";
+const ssGet=k=>{try{return sessionStorage.getItem(k)||(fidOn()?"":localStorage.getItem(k))||""}catch(e){return""}};
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=ssGet("adm"),admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v12.6 · ინტერნეტი";
+let monthSet=0,pvm=0,visMode=false;const VER="v12.8 · ინტერნეტი";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];s.layout=s.layout.filter(x=>x!=="up");if(!o.branches)o.branches=seedBranches(o);if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
@@ -774,9 +797,9 @@ function sha256js(s){
   [a,b,c,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0)}
  return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
 async function sha(s){if(!(window.crypto&&crypto.subtle))return sha256js(s);const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function login(){
-  $("#dlg").innerHTML=`<h2>🔐 ადმინ პანელი</h2><p><input id="lu" placeholder="იუზერი" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></p><p><input id="lp" type="password" placeholder="პაროლი" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')doLogin()"></p><p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="lr" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p><div class="bar"><button class="p" onclick="doLogin()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
-  $("#dlg").showModal();$("#lu").focus();noFill(["lu","lp"]);
+function login(){const lu0=lsGet("adm_lu");
+  $("#dlg").innerHTML=`<h2>🔐 ადმინ პანელი</h2>${fidBtn("adm")}<p><input id="lu" placeholder="იუზერი" ${lu0?`value="${esc(lu0)}" data-t="1"`:""} autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></p><p><input id="lp" type="password" placeholder="პაროლი" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')doLogin()"></p><p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="lr" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p>${fidChk("lf")}<div class="bar" style="margin-top:10px"><button class="p" onclick="doLogin()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  $("#dlg").showModal();$(lu0?"#lp":"#lu").focus();noFill(["lu","lp"]);
 }
 async function ownerOk(pw){return D.owner&&D.owner.h?(await hpw(OWNER,pw,D.owner.salt))===D.owner.h:(await sha(OWNER+":"+pw))===HASH}
 async function tryLogin(u,pw){let r="",who="";
@@ -787,9 +810,9 @@ async function tryLogin(u,pw){let r="",who="";
   }catch(e){}
   return[r,who]}
 async function doLogin(){
-  const u=$("#lu").value.trim(),pw=$("#lp").value;let[r,who]=await tryLogin(u,pw);
+  const u=$("#lu").value.trim(),pw=$("#lp").value;await fidPrep(!!($("#lf")||{}).checked,!!($("#lr")||{}).checked,u);let[r,who]=await tryLogin(u,pw);
   if(!r){try{const j=norm(await(await fetch(BASE+"data.json?t="+Date.now(),{cache:"no-store"})).json());D.admins=j.admins;D.owner=j.owner;D.logKey=j.logKey;[r,who]=await tryLogin(u,pw)}catch(e){}}
-  if(r){role=r;me=who;admin=true;sessionStorage.setItem("adm",r);sessionStorage.setItem("adm_u",who);{const rem=!!($("#lr")||{}).checked;try{if(rem){localStorage.setItem("adm",r);localStorage.setItem("adm_u",who)}else{localStorage.removeItem("adm");localStorage.removeItem("adm_u")}}catch(e){}ispSetRem(rem)}if(r==="owner"){await unlockLogs(pw);await ispUnlockOwner(pw)}$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი — ახალი ადმინი შესვლას მხოლოდ გამოქვეყნების შემდეგ შეძლებს")
+  if(r){try{localStorage.setItem("adm_lu",u)}catch(e){}role=r;me=who;admin=true;sessionStorage.setItem("adm",r);sessionStorage.setItem("adm_u",who);{const rem=!!($("#lr")||{}).checked;try{if(rem){localStorage.setItem("adm",r);localStorage.setItem("adm_u",who)}else{localStorage.removeItem("adm");localStorage.removeItem("adm_u")}}catch(e){}ispSetRem(rem)}if(r==="owner"){await unlockLogs(pw);await ispUnlockOwner(pw)}$("#dlg").close();await load();toast("კეთილი იყოს შენი მობრძანება")}else toast("არასწორი იუზერი ან პაროლი — ახალი ადმინი შესვლას მხოლოდ გამოქვეყნების შემდეგ შეძლებს")
 }
 function pv(on){pvm=on;admin=!on&&!!role;render();scrollTo(0,0)}
 function ghSetup(){let c={};try{c=JSON.parse(localStorage.getItem("gh_cfg"))||{}}catch(e){}
@@ -1070,8 +1093,8 @@ const ispTiersOf=K=>Object.fromEntries(Object.keys(K).map(t=>[t,1]));
 let ISPREM=false;try{ISPREM=localStorage.getItem("isp_rem")==="1"}catch(e){}
 function ispSetRem(on){ISPREM=!!on;try{localStorage.setItem("isp_rem",ISPREM?"1":"0");if(!ISPREM)localStorage.removeItem("isp_s")}catch(e){}}
 function ispStore(){try{const j=JSON.stringify({u:ISPU.u,o:ISPU.owner?1:0,k:Object.fromEntries(Object.entries(ISPK).map(([t,v])=>[t,b64e(v)]))});sessionStorage.setItem("isp_s",j);if(ISPREM)localStorage.setItem("isp_s",j)}catch(e){}}
-function ispLock(){ISP=null;ISPK={};ISPU=null;try{sessionStorage.removeItem("isp_s");localStorage.removeItem("isp_s");localStorage.setItem("isp_rem","0")}catch(e){}ISPREM=false}
-async function ispRestore(){if(!D.ispE)return;let s=null;try{s=JSON.parse(sessionStorage.getItem("isp_s")||(ISPREM?localStorage.getItem("isp_s"):null))}catch(e){}if(!s||!s.k)return;
+function ispLock(keep){ISP=null;ISPK={};ISPU=null;try{sessionStorage.removeItem("isp_s");if(!keep){localStorage.removeItem("isp_s");localStorage.setItem("isp_rem","0")}}catch(e){}if(!keep)ISPREM=false}
+async function ispRestore(){if(!D.ispE)return;let s=null;try{s=JSON.parse(sessionStorage.getItem("isp_s")||(ISPREM&&!fidOn()?localStorage.getItem("isp_s"):null))}catch(e){}if(!s||!s.k)return;
   try{const K={};for(const t in s.k)K[t]=b64d(s.k[t]);if(await ispOpen(K))ISPU={u:s.u,owner:!!s.o,tiers:ispTiersOf(K)};else ispLock()}catch(e){ispLock()}}
 async function ispUnlockOwner(pw){const E=D.ispE;if(!E||!E.o)return false;
   try{const priv=await ispPrivFrom(E.o.priv,pw),K={};for(const t in E.o.ks)K[t]=await ispUnwrapK(E.o.ks[t],priv);if(!(await ispOpen(K)))return false;ISPU={u:OWNER,owner:true,tiers:ispTiersOf(K)};ispStore();return true}catch(e){return false}}
@@ -1082,10 +1105,10 @@ async function ispRotate(t){ISPK[t]=crypto.getRandomValues(new Uint8Array(32));c
 function goIsp(){ispPg="isp";try{history.replaceState(null,"",location.pathname+location.search+"#isp")}catch(e){}render();scrollTo(0,0)}
 function ispBack(){ispPg="";try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}render();scrollTo(0,0)}
 addEventListener("hashchange",()=>{const n=location.hash==="#isp"?"isp":"";if(n!==ispPg){ispPg=n;render()}});
-function ispOut(){ispLock();ispView="list";render();toast("გახვედი")}
+function ispOut(){ispLock(fidOn());ispView="list";render();toast("გახვედი")}
 function ispCopy(v){try{navigator.clipboard.writeText(v);toast("დაკოპირდა: "+v)}catch(e){toast(v)}}
 function ispRl(){const e=$("#ispl");if(e)e.innerHTML=ispPg==="isp"?ispListV():ispListA()}
-let _ispT=0;const ispSetQ=v=>{ispQ=v;ispShow=60;clearTimeout(_ispT);_ispT=setTimeout(ispRl,180)};
+let _ispT=0;const ispSetQ=v=>{ispQ=v;ispShow=60;clearTimeout(_ispT);_ispT=setTimeout(ispRl,30)};
 const ispMatch=(r,L,q)=>{if(!q)return true;const h=[r.b,r.n,r.l,r.a,...L.flatMap(l=>[l.t,l.ip,l.ab,l.ph,l.note])].join(" ").toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))};
 const ispBrandSel=()=>`<select onchange="ispB=this.value;ispShow=60;ispRl()"><option value="">ყველა ბრენდი</option>${[...new Set(ispBr().map(r=>r.b))].map(b=>`<option ${ispB===b?"selected":""}>${esc(b)}</option>`).join("")}</select>`;
 const ispTypeSel=()=>`<select onchange="ispT=this.value;ispShow=60;ispRl()"><option value="">ყველა პროვაიდერი</option>${ispTy().map(t=>`<option ${ispT===t?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
@@ -1097,11 +1120,11 @@ const ispLinesBy=()=>{const by={};ISP.lines.forEach(l=>(by[l.br]=by[l.br]||[]).p
 function ispPageHTML(){
   const back=`<button onclick="ispBack()">← მთავარი გვერდი</button>`,H=`<div class="card"><h2>🌐 ინტერნეტ პროვაიდერები</h2>`;
   if(!D.ispE)return H+`<p class="note">ეს გვერდი ჯერ ჩართული არ არის.</p><div class="bar">${back}</div></div>`;
-  if(!ISP)return H+`<p class="note">გვერდზე წვდომა აქვთ მხოლოდ მომხმარებლებს, რომლებიც მთავარმა ადმინმა შექმნა. შეიყვანე შენი იუზერი და პაროლი.</p><div class="fm1"><label>იუზერი<input id="iu" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="ip" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispLogin()"></label></div><p style="margin:10px 0 0"><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="irm" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p><div class="bar" style="margin-top:12px"><button class="p" id="ispgo" onclick="ispLogin()">შესვლა</button>${back}</div></div>`;
+  if(!ISP)return H+`<p class="note">გვერდზე წვდომა აქვთ მხოლოდ მომხმარებლებს, რომლებიც მთავარმა ადმინმა შექმნა. შეიყვანე შენი იუზერი და პაროლი.</p>${fidBtn("isp_s")}<div class="fm1"><label>იუზერი<input id="iu" ${lsGet("isp_lu")?`value="${esc(lsGet("isp_lu"))}" data-t="1"`:""} autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="ip" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispLogin()"></label></div><p style="margin:10px 0 0"><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="irm" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p>${fidChk("iff")}<div class="bar" style="margin-top:12px"><button class="p" id="ispgo" onclick="ispLogin()">შესვლა</button>${back}</div></div>`;
   const cnt={};ISP.lines.forEach(l=>cnt[l.t]=(cnt[l.t]||0)+1);
   return H+`<div class="bar">${back}<span class="note">👤 ${esc(ISPU.u)}</span>${role==="owner"&&ISPU.owner?`<button onclick="tab='isp';ispPg='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render()">✎ რედაქტირება</button>`:""}<button onclick="ispXls()">⬇ Excel</button><button onclick="ispOut()">გასვლა</button></div>
   <div class="bar" style="margin-top:12px"><button class="${ispView==="list"?"p":""}" onclick="ispView='list';render()">🏪 ფილიალები</button><button class="${ispView==="hist"?"p":""}" onclick="ispView='hist';render()">🕘 გადატანების ისტორია</button></div>
-  ${ispView==="hist"?ispHistHTML(false):`<div class="bar" style="margin-top:12px"><input id="ispq" placeholder="ფილიალის ნომერი ან სახელი (მაგ. 12, ჯიპისი 4, ვაკე)" value="${esc(ispQ)}" oninput="ispSetQ(this.value)" style="flex:1;min-width:160px">${ispBrandSel()}${ispTypeSel()}${ispFSel()}</div><div class="bar" style="margin-top:10px">${Object.keys(cnt).map(t=>`<span class="ic" style="--h:${ispHue(t)};cursor:pointer;${ispT===t?"outline:2px solid var(--pr)":""}" onclick="ispT=(ispT===this.dataset.t?'':this.dataset.t);ispShow=60;render()" data-t="${esc(t)}">${esc(t)}: ${cnt[t]}</span>`).join("")}</div><div id="ispl">${ispListV()}</div>`}</div>`}
+  ${ispView==="hist"?ispHistHTML(false):`<div class="bar" style="margin-top:12px"><input id="ispq" placeholder="ფილიალის ნომერი ან სახელი (მაგ. 12, ჯიპისი 4, ვაკე)" value="${esc(ispQ)}" oninput="ispSetQ(this.value)" onkeyup="if(this.value!==ispQ)ispSetQ(this.value)" onsearch="ispSetQ(this.value)" inputmode="search" enterkeyhint="search" style="flex:1;min-width:160px">${ispBrandSel()}${ispTypeSel()}${ispFSel()}</div><div class="bar" style="margin-top:10px">${Object.keys(cnt).map(t=>`<span class="ic" style="--h:${ispHue(t)};cursor:pointer;${ispT===t?"outline:2px solid var(--pr)":""}" onclick="ispT=(ispT===this.dataset.t?'':this.dataset.t);ispShow=60;render()" data-t="${esc(t)}">${esc(t)}: ${cnt[t]}</span>`).join("")}</div><div id="ispl">${ispListV()}</div>`}</div>`}
 /* --- ძებნა და ხაზების ჩვენება: ნომრით/სახელით ძებნა, პროვაიდერზე დაჭერით იხსნება ჩართვის კოდი და IP --- */
 function ispSearch(base,by,q){q=String(q||"").trim();if(!q)return base;const k=brK;
   if(/^\d{1,4}$/.test(q)){const ex=base.filter(r=>r.n===+q);return ex.length?ex:base.filter(r=>r.n!=null&&String(r.n).startsWith(q))}
@@ -1130,12 +1153,12 @@ function ispHistHTML(own){const mv=[...ISP.moves].sort((a,b)=>String(b.d||"").lo
   if(!mv.length)return`<p class="note" style="margin-top:12px">ისტორია ჯერ ცარიელია</p>`;
   return`<div style="margin-top:12px">`+mv.map(m=>`<div class="ir"><span class="note">${esc(ispFd(m.d))}</span> ${ic[m.k]||"•"} ${ispChip(m.t)} ${m.k==="mv"?`<b>${esc(m.fl)}</b> → <b>${esc(m.tl)}</b>`:m.k==="add"?`დაემატა: <b>${esc(m.tl)}</b>`:m.k==="del"?`მოიხსნა: <b>${esc(m.fl)}</b>`:`<b>${esc(m.tl)}</b>: ${esc(m.ot||"?")} → ${esc(m.t)}`}${m.note?` <span class="note">· ${esc(m.note)}</span>`:""}${m.by?` <span class="note">· ${esc(m.by)}</span>`:""}${own?` <button class="d sm" onclick="ispMvDel('${m.id}')">✕</button>`:""}</div>`).join("")+`</div>`}
 async function ispLogin(){if(ispBusy)return;const u=($("#iu")||{}).value||"",pw=($("#ip")||{}).value||"";if(!u.trim()||!pw)return toast("შეიყვანე იუზერი და პაროლი");
-  ispSetRem(!!($("#irm")||{}).checked);ispBusy=true;const b=$("#ispgo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
+  ispSetRem(!!($("#irm")||{}).checked);await fidPrep(!!($("#iff")||{}).checked,!!($("#irm")||{}).checked,u.trim());ispBusy=true;const b=$("#ispgo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
   const attempt=async()=>{const E=D.ispE;if(!E)return false;const own=u.trim().toLowerCase()===OWNER,rec=own?E.o:(E.us||[]).find(x=>x.u.toLowerCase()===u.trim().toLowerCase());if(!rec)return false;
     try{const priv=await ispPrivFrom(rec.priv,pw),K={};for(const t in rec.ks)K[t]=await ispUnwrapK(rec.ks[t],priv);if(!K.v)return false;if(!(await ispOpen(K)))return false;ISPU={u:own?OWNER:rec.u,owner:own,tiers:ispTiersOf(K)};ispStore();return true}catch(e){return false}};
   let ok=await attempt();
   if(!ok&&!admin){try{const j=await(await fetch(BASE+"data.json?t="+Date.now(),{cache:"no-store"})).json();if(j.ispE){D.ispE=j.ispE;ok=await attempt()}}catch(e){}}
-  ispBusy=false;render();toast(ok?"კეთილი იყოს შენი მობრძანება":"არასწორი იუზერი ან პაროლი — ახალი მომხმარებელი შესვლას გამოქვეყნების შემდეგ შეძლებს")}
+  if(ok)try{localStorage.setItem("isp_lu",u.trim())}catch(e){}ispBusy=false;render();toast(ok?"კეთილი იყოს შენი მობრძანება":"არასწორი იუზერი ან პაროლი — ახალი მომხმარებელი შესვლას გამოქვეყნების შემდეგ შეძლებს")}
 function ispXls(){if(!ISP||typeof XLSX==="undefined")return toast("Excel ბიბლიოთეკა ვერ ჩაიტვირთა");const T=ISPU.tiers,by=ispLinesBy(),rows=[["ფილიალი","დასახელება","მისამართი","პროვაიდერი",...(T.i?["IP"]:[]),...(T.n?["აბონენტი","ტელეფონი"]:[]),"შენიშვნა"]];
   ispBr().filter(r=>by[r.id]).sort(ispSort).forEach(r=>by[r.id].forEach(l=>rows.push([ispBn(r),r.l||"",r.a||"",l.t,...(T.i?[l.ip||""]:[]),...(T.n?[l.ab||"",l.ph||""]:[]),l.note||""])));
   const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,"ინტერნეტი");XLSX.writeFile(wb,"internet.xlsx")}
@@ -1151,7 +1174,7 @@ async function ispEnableGo(){const pw=($("#isppw")||{}).value||"";if(!pw||!(awai
   ISP={types:ISP_DEF.slice(),lines:[],moves:[]};ISPK=K;ISPU={u:OWNER,owner:true,tiers:{v:1,i:1,n:1}};D.ispE={b:{},o:{pub:kp.pub,priv:kp.priv,ks},us:[]};await ispCommit();ispStore();render();toast("✅ მოდული ჩაირთო — გამოაქვეყნე 🚀")}
 async function ispUnlockGo(){const pw=($("#isppw")||{}).value||"";if(!pw)return;if(!(await ownerOk(pw)))return toast("პაროლი არასწორია");
   if(await ispUnlockOwner(pw)){render();toast("განიბლოკა")}else toast("ვერ გაიხსნა — ეს მონაცემები სხვა პაროლითაა დაშიფრული")}
-function ispBrTab(){return`<div class="bar"><input id="ispq" placeholder="ფილიალის ნომერი ან სახელი (მაგ. 12, ჯიპისი 4, ვაკე)" value="${esc(ispQ)}" oninput="ispSetQ(this.value)" style="flex:1;min-width:160px">${ispBrandSel()}${ispTypeSel()}${ispFSel()}</div>
+function ispBrTab(){return`<div class="bar"><input id="ispq" placeholder="ფილიალის ნომერი ან სახელი (მაგ. 12, ჯიპისი 4, ვაკე)" value="${esc(ispQ)}" oninput="ispSetQ(this.value)" onkeyup="if(this.value!==ispQ)ispSetQ(this.value)" onsearch="ispSetQ(this.value)" inputmode="search" enterkeyhint="search" style="flex:1;min-width:160px">${ispBrandSel()}${ispTypeSel()}${ispFSel()}</div>
   <div class="bar" style="margin-top:10px"><span class="note" id="ispsc">მონიშნულია: ${ispSel.size}</span><select id="ispbt">${ispTy().map(t=>`<option>${esc(t)}</option>`).join("")}</select><button class="sm" onclick="ispBulk()">+ დამატება მონიშნულებზე</button><button class="sm" onclick="ispSel.clear();ispRl();ispSc()">მონიშვნის გასუფთავება</button><button class="sm" onclick="$('#ispxf').click()" title="სვეტები: ფილიალი, მისამართი, ინტერნეტი, IP, ვირტ. ნომერი">⬆ Excel იმპორტი</button><button class="sm" onclick="ispDedupeGo()" title="ერთნაირი ხაზების წაშლა">🧹 დუბლების წაშლა</button><input type="file" id="ispxf" hidden accept=".xlsx,.xls,.csv" onchange="ispImpFile(this)"></div><div id="ispl" style="margin-top:8px">${ispListA()}</div>`}
 const ispSc=()=>{const e=$("#ispsc");if(e)e.textContent="მონიშნულია: "+ispSel.size};
 function ispTgSel(id,on){on?ispSel.add(id):ispSel.delete(id);ispSc()}
@@ -1214,11 +1237,11 @@ async function ispAuth(u,pw){
   if(!ok&&!admin){try{const j=await(await fetch(BASE+"data.json?t="+Date.now(),{cache:"no-store"})).json();if(j.ispE){D.ispE=j.ispE;ok=await attempt()}}catch(e){}}
   return ok}
 function ispGate(){const d=$("#dlg");d.style.width="";
-  d.innerHTML=`<h2>🔐 ინტერნეტი</h2><p class="note">ინტერნეტის მონაცემების სანახავად შეიყვანე იუზერი და პაროლი.</p><div class="fm1"><label>იუზერი<input id="igu" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="igp" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispGateGo()"></label></div><p style="margin:10px 0 0"><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="igr" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p><div class="bar" style="margin-top:12px"><button class="p" id="iggo" onclick="ispGateGo()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
-  d.showModal();noFill(["igu","igp"]);setTimeout(()=>{const e=$("#igu");e&&e.focus()},50)}
+  d.innerHTML=`<h2>🔐 ინტერნეტი</h2><p class="note">ინტერნეტის მონაცემების სანახავად შეიყვანე იუზერი და პაროლი.</p>${fidBtn("isp_s")}<div class="fm1"><label>იუზერი<input id="igu" ${lsGet("isp_lu")?`value="${esc(lsGet("isp_lu"))}" data-t="1"`:""} autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore="true" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>პაროლი<input id="igp" type="password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore="true" onkeydown="if(event.key==='Enter')ispGateGo()"></label></div><p style="margin:10px 0 0"><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="igr" checked>დამიმახსოვრე ამ მოწყობილობაზე</label></p>${fidChk("igf")}<div class="bar" style="margin-top:12px"><button class="p" id="iggo" onclick="ispGateGo()">შესვლა</button><button onclick="$('#dlg').close()">დახურვა</button></div>`;
+  d.showModal();noFill(["igu","igp"]);setTimeout(()=>{const e=$(lsGet("isp_lu")?"#igp":"#igu");e&&e.focus()},50)}
 async function ispGateGo(){if(ispBusy)return;const u=($("#igu")||{}).value||"",pw=($("#igp")||{}).value||"";if(!u.trim()||!pw)return toast("შეიყვანე იუზერი და პაროლი");
-  ispSetRem(!!($("#igr")||{}).checked);ispBusy=true;const b=$("#iggo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
-  const ok=await ispAuth(u,pw);ispBusy=false;
+  ispSetRem(!!($("#igr")||{}).checked);await fidPrep(!!($("#igf")||{}).checked,!!($("#igr")||{}).checked,u.trim());ispBusy=true;const b=$("#iggo");if(b){b.disabled=true;b.textContent="ვამოწმებ…"}
+  const ok=await ispAuth(u,pw);ispBusy=false;if(ok)try{localStorage.setItem("isp_lu",u.trim())}catch(e){}
   if(ok){$("#dlg").close();brUpd();toast("კეთილი იყოს შენი მობრძანება")}
   else{if(b){b.disabled=false;b.textContent="შესვლა"}toast("არასწორი იუზერი ან პაროლი")}}
 function brNet(r){if(!D.ispE)return"";
@@ -1279,6 +1302,53 @@ function ispImpFile(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)retu
   const fr=new FileReader();fr.onload=e=>{let P;try{P=ispImpParse(XLSX.read(e.target.result,{type:"array"}))}catch(x){return toast("ფაილის წაკითხვა ვერ მოხერხდა")}
     if(!P.total)return toast("ვერ ვიპოვე სვეტები: ფილიალი, ინტერნეტი, IP, ვირტ. ნომერი");ISPIMP=P;ispImpDlg()};fr.readAsArrayBuffer(f)}
 
+
+/* --- 🔒 Face ID / თითის ანაბეჭდი (WebAuthn): დამახსოვრებული შესვლა იხსნება მხოლოდ ბიომეტრიით --- */
+const fidSupported=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+const fidId=()=>lsGet("fid_id");
+const fidDefault=()=>fidSupported()&&(!fidId()||fidOn());
+const fidChk=id=>fidSupported()?`<p style="margin:8px 0 0"><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" id="${id}" ${fidDefault()?"checked":""}>🔒 Face ID / თითის ანაბეჭდით დაცვა</label></p>`:"";
+const fidBtn=key=>fidSupported()&&fidOn()&&fidId()&&lsGet(key)?`<div class="bar" style="margin:0 0 12px"><button type="button" class="p" onclick="fidUnlock()">🔓 Face ID-ით შესვლა</button><span class="note">ან შეიყვანე იუზერი და პაროლი ქვემოთ</span></div>`:"";
+async function fidReg(name){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"მორიგეობა",id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:name||"user",displayName:name||"user"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},timeout:60000,attestation:"none"}});
+  localStorage.setItem("fid_id",b64e(new Uint8Array(c.rawId)))}
+async function fidAuth(){const id=fidId();if(!id)return false;const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:b64d(id),transports:["internal"]}],userVerification:"required",timeout:60000}});return!!c}
+async function fidPrep(chk,rem,name){if(!fidSupported())return;
+  try{if(chk&&rem){if(!fidId())await fidReg(name);localStorage.setItem("fid_on","1")}else localStorage.setItem("fid_on","0")}
+  catch(e){try{localStorage.setItem("fid_on","0")}catch(x){}toast("Face ID ვერ ჩაირთო — შესვლა ჩვეულებრივად გაგრძელდება")}}
+async function fidUnlock(){try{if(!(await fidAuth()))return}catch(e){return toast("Face ID ვერ დადასტურდა")}
+  try{["adm","adm_u","isp_s"].forEach(k=>{const v=localStorage.getItem(k);if(v)sessionStorage.setItem(k,v)})}catch(e){}
+  if(sessionStorage.getItem("adm")){role=ssGet("adm");me=ssGet("adm_u")||me;admin=!!role}
+  try{$("#dlg").close()}catch(e){}
+  await load();toast("კეთილი იყოს შენი მობრძანება")}
+
+/* --- 🌐 ქსელის ანიმირებული ფონი: კვანძები, კავშირები, მოძრავი პაკეტები --- */
+(function(){let cv,cx,W=0,H=0,N=[],P=[],raf=0,last=0,on=false;
+  const COL=["45,212,191","56,189,248","167,139,250","251,191,36"],D2=140,rm=window.matchMedia("(prefers-reduced-motion: reduce)");
+  function size(){const d=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+    const n=Math.max(24,Math.min(W<700?38:72,Math.round(W*H/20000)));N=[];P=[];
+    for(let i=0;i<n;i++)N.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()<.14?3.2:1.6,c:COL[Math.random()<.7?0:(Math.random()*COL.length|0)],ph:Math.random()*6.28})}
+  function draw(t){cx.clearRect(0,0,W,H);
+    for(const a of N){a.x+=a.vx;a.y+=a.vy;if(a.x<-20)a.x=W+20;else if(a.x>W+20)a.x=-20;if(a.y<-20)a.y=H+20;else if(a.y>H+20)a.y=-20}
+    const E=[];
+    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
+      if(d<D2*D2){const k=1-Math.sqrt(d)/D2;cx.strokeStyle="rgba("+a.c+","+(k*.35)+")";cx.lineWidth=k*1.2;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();E.push([a,b])}}
+    if(E.length&&P.length<26&&Math.random()<.12){const e=E[Math.random()*E.length|0];P.push({a:e[0],b:e[1],p:0,s:.012+Math.random()*.018})}
+    for(let i=P.length-1;i>=0;i--){const q=P[i];q.p+=q.s;
+      if(q.p>=1||Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y)>D2){P.splice(i,1);continue}
+      const x=q.a.x+(q.b.x-q.a.x)*q.p,y=q.a.y+(q.b.y-q.a.y)*q.p,g=cx.createRadialGradient(x,y,0,x,y,9);
+      g.addColorStop(0,"rgba("+q.a.c+",.95)");g.addColorStop(1,"rgba("+q.a.c+",0)");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,9,0,6.283);cx.fill()}
+    for(const a of N){const hub=a.r>3,pu=hub?.5+.5*Math.sin(t/700+a.ph):0;
+      if(hub){cx.strokeStyle="rgba("+a.c+","+(.35*(1-pu))+")";cx.lineWidth=1;cx.beginPath();cx.arc(a.x,a.y,a.r+4+pu*14,0,6.283);cx.stroke()}
+      cx.fillStyle="rgba("+a.c+","+(hub?.95:.7)+")";cx.shadowColor="rgba("+a.c+",.9)";cx.shadowBlur=hub?14:6;cx.beginPath();cx.arc(a.x,a.y,a.r,0,6.283);cx.fill();cx.shadowBlur=0}}
+  function loop(t){raf=requestAnimationFrame(loop);if(document.hidden||t-last<33)return;last=t;draw(t)}
+  function sync(){const want=ispPg==="isp"||(admin&&tab==="isp");document.body.classList.toggle("net",!!want);
+    if(want&&!on){on=true;if(!cv){cv=document.createElement("canvas");cv.id="netbg";cv.setAttribute("aria-hidden","true");document.body.prepend(cv);cx=cv.getContext("2d")}
+      cv.style.display="block";size();if(rm.matches)draw(0);else raf=requestAnimationFrame(loop)}
+    else if(!want&&on){on=false;cancelAnimationFrame(raf);if(cv)cv.style.display="none"}}
+  addEventListener("resize",()=>{if(on){size();if(rm.matches)draw(0)}});
+  const _r=render;render=function(){const r=_r.apply(this,arguments);try{sync()}catch(e){}if(r&&r.then)r.then(()=>{try{sync()}catch(e){}});return r};
+  try{sync()}catch(e){}
+})();
 const ispBtn=()=>(D.ispE||role==="owner")?`<button onclick="goIsp()">🌐 ინტერნეტი</button>`:"";
 
 /* ===== ამინდის ფონი: წვიმა / თოვლი ===== */
