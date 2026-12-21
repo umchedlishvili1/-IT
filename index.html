@@ -283,7 +283,7 @@ const ssGet=k=>{try{return sessionStorage.getItem(k)||(fidOn()?"":localStorage.g
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=ssGet("adm"),admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v12.9 · ინტერნეტი";
+let monthSet=0,pvm=0,visMode=false;const VER="v13.0 · ინტერნეტი";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];s.layout=s.layout.filter(x=>x!=="up");if(!o.branches)o.branches=seedBranches(o);if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
@@ -1251,12 +1251,20 @@ function brNet(r){if(!D.ispE)return"";
 
 /* --- ⬆ Excel იმპორტი: ფილიალი, მისამართი, ინტერნეტი (პროვაიდერი), IP, ვირტ. ნომერი (ჩართვის კოდი) --- */
 let ISPIMP=null;
-const ispNorm=s=>String(s==null?"":s).toLowerCase().replace(/[\s.,;:()\[\]"'«»\-–—_\/\\№#]+/g,"");
+const ispNorm=s=>String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\s.,;:()\[\]"'«»\-–—_\/\\№#\u200b-\u200f\u2060\ufeff\u00ad]+/g,"");
 const ISP_AL={silknet:"სილქნეტი",სილქნეტი:"სილქნეტი",სილქნეთი:"სილქნეტი",magti:"მაგთი",magticom:"მაგთი",მაგთი:"მაგთი",მაგთიკომი:"მაგთი"};
 function ispProvType(raw){const n=ispNorm(raw);if(!n)return"";const ex=ispTy().find(t=>ispNorm(t)===n);if(ex)return ex;const a=ISP_AL[n];if(a&&ispTy().includes(a))return a;return a||String(raw).trim()}
-function ispFindBr(name,addr){const R=ispBr(),nm=String(name||"").trim(),m=nm.match(/^(.*?)\s*(\d+)\s*(?:[\(\[]\s*(.*?)\s*[\)\]])?\s*$/);
-  if(m&&m[1]){const b=ispNorm(m[1]),n=+m[2],c=R.filter(r=>ispNorm(r.b)===b&&r.n===n);
-    if(c.length===1)return c[0];if(c.length>1){const lb=ispNorm(m[3]||"");return c.find(r=>lb&&ispNorm(r.l).includes(lb))||c[0]}}
+const GEO_LEG={a:"ა",b:"ბ",g:"გ",d:"დ",e:"ე",v:"ვ",z:"ზ",T:"თ",i:"ი",k:"კ",l:"ლ",m:"მ",n:"ნ",o:"ო",p:"პ",J:"ჟ",r:"რ",s:"ს",t:"ტ",u:"უ",f:"ფ",q:"ქ",R:"ღ",y:"ყ",S:"შ",C:"ჩ",c:"ც",Z:"ძ",w:"წ",W:"ჭ",x:"ხ",j:"ჯ",h:"ჰ"};
+const ispLeg=t=>String(t).replace(/[A-Za-z]/g,c=>GEO_LEG[c]||c);
+function ispLev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function ispFindBr(name,addr,defB){const R=ispBr(),nm0=String(name||"").replace(/\s+/g," ").trim();
+  if(nm0){const cand=[nm0];if(!/[\u10A0-\u10FF]/.test(nm0)&&/[A-Za-z]/.test(nm0)){const t=ispLeg(nm0);if(t!==nm0)cand.push(t)}
+    const brands=[...new Set(R.map(r=>r.b))];
+    for(const nm of cand){const m=nm.match(/^(.*?)\s*(\d+)\s*(?:[\(\[]\s*(.*?)\s*[\)\]])?\s*$/);if(!m)continue;const n=+m[2],bt=ispNorm(m[1]);let bb=null;
+      if(bt){bb=brands.find(x=>ispNorm(x)===bt)||null;
+        if(!bb){let best=null,bd=99;for(const x of brands){const d=ispLev(ispNorm(x),bt);if(d<bd){bd=d;best=x}}if(best&&bd<=Math.max(1,Math.floor(bt.length/4)))bb=best}}
+      if(!bb&&defB)bb=defB;
+      if(bb){const c=R.filter(r=>r.b===bb&&r.n===n);if(c.length===1)return c[0];if(c.length>1){const lb=ispNorm(m[3]||"");return c.find(r=>lb&&ispNorm(r.l).includes(lb))||c[0]}}}}
   const an=ispNorm(addr);if(an.length>=8){const c=R.filter(r=>{const x=ispNorm(r.a);return x.length>=8&&(x===an||x.includes(an)||an.includes(x))});if(c.length===1)return c[0]}
   return null}
 function ispLblType(lb){const l=String(lb).toLowerCase();
@@ -1270,17 +1278,17 @@ function ispCmtLines(txt){const out=[];String(txt||"").split(/\r?\n|;/).forEach(
     const label=line.slice(0,m.index).replace(/\s*(?:ip\s*address|ip\s*addr|ip|აიპი)?\s*[-–—:=]*\s*$/i,"").trim();
     out.push({ip:m[1],mask:m[2]||"",label})});return out}
 function ispImpRows(P){const R=P.rows.slice();if(P.incTun)P.tun.forEach(x=>R.push({br:x.br,t:"Tunnel",ip:x.ip,code:"",note:x.note}));return R}
-function ispImpParse(wb){const P={rows:[],tun:[],unm:[],types:[],over:true,total:0,incTun:false,mode:"cols"};
+function ispImpParse(wb,defB,keep){const P=Object.assign({rows:[],tun:[],unm:[],types:[],over:true,total:0,incTun:false,mode:"cols",wb,defB:defB||"",hn:""},keep||{});P.rows=[];P.tun=[];P.unm=[];P.total=0;
   for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:""});let hi=-1,C={};
     for(let i=0;i<Math.min(A.length,25)&&hi<0;i++){const c={};A[i].forEach((v,j)=>{const h=String(v).toLowerCase();
         if(c.b==null&&/ფილიალ|^\s*name\s*$/.test(h))c.b=j;else if(c.a==null&&/მისამართ/.test(h))c.a=j;else if(c.p==null&&/ინტერნეტ|პროვაიდერ|provider/.test(h))c.p=j;
         else if(c.i==null&&/(^|[^a-zა-ჰ])ip([^a-zა-ჰ]|$)/.test(h))c.i=j;else if(c.c==null&&/ვირტ|ჩართვ|კოდ|ნომერ/.test(h))c.c=j;else if(c.m==null&&/comment|კომენტ|შენიშვნ/.test(h))c.m=j});
-      if(c.b!=null&&(c.i!=null||c.p!=null||c.c!=null||c.m!=null)){hi=i;C=c}}
+      if(c.b!=null&&(c.i!=null||c.p!=null||c.c!=null||c.m!=null)){hi=i;C=c;P.hn=String(A[i][c.b]).trim()+" (სვეტი "+String.fromCharCode(65+(c.b%26))+")"}}
     if(hi<0)continue;
     const cmt=C.m!=null&&C.i==null;
     for(let i=hi+1;i<A.length;i++){const r=A[i],g=k=>k==null?"":String(r[k]==null?"":r[k]).trim(),name=g(C.b);if(!name)continue;
       if(cmt){const L=ispCmtLines(r[C.m]);if(!L.length)continue;P.mode="cmt";
-        const br=ispFindBr(name,g(C.a));
+        const br=ispFindBr(name,g(C.a),P.defB);
         for(const x of L){P.total++;if(!br){P.unm.push(name);continue}
           const t=ispLblType(x.label),note=(x.mask?"/"+x.mask:"");
           if(t==="@tun"){P.tun.push({br,ip:x.ip,note:(x.label+(note?" "+note:"")).trim()});continue}
@@ -1288,7 +1296,7 @@ function ispImpParse(wb){const P={rows:[],tun:[],unm:[],types:[],over:true,total
           else P.rows.push({br,t:ispTy().includes("სხვა")?"სხვა":ispTy()[0],ip:x.ip,code:"",note:(x.label+(note?" "+note:"")).trim()})}
         continue}
       const prov=g(C.p),ip=g(C.i),code=g(C.c);if(!prov&&!ip&&!code)continue;P.total++;
-      const br=ispFindBr(name,g(C.a));if(!br){P.unm.push(name);continue}
+      const br=ispFindBr(name,g(C.a),P.defB);if(!br){P.unm.push(name);continue}
       let t=ispProvType(prov);if(!t)t=ispTy().includes("სხვა")?"სხვა":ispTy()[0];
       P.rows.push({br,t,ip,code,note:""})}}
   return P}
@@ -1311,7 +1319,8 @@ function ispImpDlg(){const P=ISPIMP,d=$("#dlg");d.style.width="min(640px,96vw)";
   ${P.types.length?`<p class="note">ახალი პროვაიდერის ტიპები დაემატება: <b>${P.types.map(esc).join(", ")}</b></p>`:""}
   ${P.tun.length?`<p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" ${P.incTun?"checked":""} onchange="ISPIMP.incTun=this.checked;ispImpDlg()">ტუნელების IP-ებიც შეიტანე (${P.tun.length} ცალი, ტიპი: Tunnel)</label></p>`:""}${todo?"":`<p class="note"><b>ახალი ან შესაცვლელი არაფერია</b> — ყველაფერი უკვე შეტანილია.</p>`}
   <p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" ${P.over?"checked":""} onchange="ISPIMP.over=this.checked;ispImpDlg()">განსხვავებული მონაცემის შესწორება (იგივე ფილიალი + პროვაიდერი)</label></p>
-  ${U.length?`<details><summary class="note">ვერ მოიძებნა ფილიალი (${U.length}) — გამოტოვდება</summary><div class="note" style="margin-top:6px">${U.slice(0,60).map(esc).join("<br>")}${U.length>60?"<br>…":""}</div></details>`:""}
+  ${U.length?`<details ${RW.length?"":"open"}><summary class="note">ვერ მოიძებნა ფილიალი (${U.length}) — გამოტოვდება</summary><div class="note" style="margin-top:6px">ფილიალის სვეტი: <b>${esc(P.hn)}</b><br>ფაილში ეწერა ასე:<br>${U.slice(0,25).map(x=>"«"+esc(x)+"»").join("<br>")}${U.length>25?"<br>…":""}</div></details>`:""}
+  <p class="note" style="margin:8px 0 0">თუ ფაილში ბრენდი არ წერია ან სხვანაირადაა ჩაწერილი, აირჩიე აქ: <select onchange="ISPIMP=ispImpParse(ISPIMP.wb,this.value,{over:ISPIMP.over,incTun:ISPIMP.incTun});ispImpDlg()"><option value="">— ავტომატურად —</option>${[...new Set(ispBr().map(r=>r.b))].map(b=>`<option ${P.defB===b?"selected":""}>${esc(b)}</option>`).join("")}</select></p>
   <div class="bar" style="margin-top:12px"><button class="p" ${todo||P.types.length?"":"disabled"} onclick="ispImpGo()">✅ შეტანა</button><button onclick="$('#dlg').close()">გაუქმება</button></div>`;
   if(!d.open)d.showModal()}
 async function ispImpGo(){const P=ISPIMP;if(!P)return;const RW=ispImpRows(P);RW.forEach(x=>{if(!ISP.types.includes(x.t))ISP.types.push(x.t)});
