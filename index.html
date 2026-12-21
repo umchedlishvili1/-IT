@@ -283,7 +283,7 @@ const ssGet=k=>{try{return sessionStorage.getItem(k)||(fidOn()?"":localStorage.g
 let D={employees:[],schedule:{},site:{},admins:[]},remote="",role=ssGet("adm"),admin=!!role,tab="cal",swap=null,swapMode=false,q="",lastDay="";
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
-let monthSet=0,pvm=0,visMode=false;const VER="v12.8 · ინტერნეტი";
+let monthSet=0,pvm=0,visMode=false;const VER="v12.9 · ინტერნეტი";
 const norm=o=>{o.site=o.site||{};o.admins=o.admins||[];const s=o.site;if(s.visibleMonth){s.vis=s.vis||{months:[s.visibleMonth],weeks:[]};delete s.visibleMonth}s.vis=s.vis||{months:[],weeks:[]};s.vis.months=s.vis.months||[];s.vis.weeks=s.vis.weeks||[];
   if(!s.blocks){s.blocks=[];const L=[];if(s.banner){s.blocks.push({id:"b1",kind:"banner",...s.banner});L.push("b1")}L.push("hero");if(s.info){s.blocks.push({id:"b2",kind:"info",...s.info});L.push("b2")}L.push("up","cal");s.layout=L}
   delete s.banner;delete s.info;s.blocks.forEach(b=>{b.aud=b.aud||"all";if(b.kind==="banner"&&!b.name&&b.text){b.name=b.text;delete b.text}});if(!s.layout)s.layout=["hero","up","cal"];s.layout=s.layout.filter(x=>x!=="up");if(!o.branches)o.branches=seedBranches(o);if(!s.layout.includes("branch")){const hi=s.layout.indexOf("hero");s.layout.splice(hi+1,0,"branch")}return o};
@@ -1259,19 +1259,38 @@ function ispFindBr(name,addr){const R=ispBr(),nm=String(name||"").trim(),m=nm.ma
     if(c.length===1)return c[0];if(c.length>1){const lb=ispNorm(m[3]||"");return c.find(r=>lb&&ispNorm(r.l).includes(lb))||c[0]}}
   const an=ispNorm(addr);if(an.length>=8){const c=R.filter(r=>{const x=ispNorm(r.a);return x.length>=8&&(x===an||x.includes(an)||an.includes(x))});if(c.length===1)return c[0]}
   return null}
-function ispImpParse(wb){const P={rows:[],unm:[],types:[],over:true,total:0};
+function ispLblType(lb){const l=String(lb).toLowerCase();
+  if(/silknet|სილქნეტ/.test(l))return"სილქნეტი";if(/magti|მაგთ/.test(l))return"მაგთი";if(/airlink|ეარლინკ|არილინკ/.test(l))return"Airlink";
+  if(/skytel|სკაითელ/.test(l))return"Skytel";if(/starlink|სტარლინკ/.test(l))return"Starlink";if(/\bcdn\b/.test(l))return"CDN";
+  if(/geocell|ჯეოსელ/.test(l))return/3g/.test(l)?"ჯეოსელი 3G":"ჯეოსელი 4G";
+  if(/tunnel|ტუნელ|\bisr\s*\d|\bgre\b|ipsec/.test(l))return"@tun";
+  const ex=ispTy().find(t=>ispNorm(t)===ispNorm(lb));return ex||""}
+function ispCmtLines(txt){const out=[];String(txt||"").split(/\r?\n|;/).forEach(line=>{
+    const m=line.match(/(\d{1,3}(?:\.\d{1,3}){3})(?:\s*\/\s*(\d{1,2}))?/);if(!m)return;
+    const label=line.slice(0,m.index).replace(/\s*(?:ip\s*address|ip\s*addr|ip|აიპი)?\s*[-–—:=]*\s*$/i,"").trim();
+    out.push({ip:m[1],mask:m[2]||"",label})});return out}
+function ispImpRows(P){const R=P.rows.slice();if(P.incTun)P.tun.forEach(x=>R.push({br:x.br,t:"Tunnel",ip:x.ip,code:"",note:x.note}));return R}
+function ispImpParse(wb){const P={rows:[],tun:[],unm:[],types:[],over:true,total:0,incTun:false,mode:"cols"};
   for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:""});let hi=-1,C={};
     for(let i=0;i<Math.min(A.length,25)&&hi<0;i++){const c={};A[i].forEach((v,j)=>{const h=String(v).toLowerCase();
-        if(c.b==null&&/ფილიალ/.test(h))c.b=j;else if(c.a==null&&/მისამართ/.test(h))c.a=j;else if(c.p==null&&/ინტერნეტ|პროვაიდერ|provider/.test(h))c.p=j;
-        else if(c.i==null&&/(^|[^a-zა-ჰ])ip([^a-zა-ჰ]|$)/.test(h))c.i=j;else if(c.c==null&&/ვირტ|ჩართვ|კოდ|ნომერ/.test(h))c.c=j});
-      if(c.b!=null&&(c.i!=null||c.p!=null||c.c!=null)){hi=i;C=c}}
+        if(c.b==null&&/ფილიალ|^\s*name\s*$/.test(h))c.b=j;else if(c.a==null&&/მისამართ/.test(h))c.a=j;else if(c.p==null&&/ინტერნეტ|პროვაიდერ|provider/.test(h))c.p=j;
+        else if(c.i==null&&/(^|[^a-zა-ჰ])ip([^a-zა-ჰ]|$)/.test(h))c.i=j;else if(c.c==null&&/ვირტ|ჩართვ|კოდ|ნომერ/.test(h))c.c=j;else if(c.m==null&&/comment|კომენტ|შენიშვნ/.test(h))c.m=j});
+      if(c.b!=null&&(c.i!=null||c.p!=null||c.c!=null||c.m!=null)){hi=i;C=c}}
     if(hi<0)continue;
+    const cmt=C.m!=null&&C.i==null;
     for(let i=hi+1;i<A.length;i++){const r=A[i],g=k=>k==null?"":String(r[k]==null?"":r[k]).trim(),name=g(C.b);if(!name)continue;
+      if(cmt){const L=ispCmtLines(r[C.m]);if(!L.length)continue;P.mode="cmt";
+        const br=ispFindBr(name,g(C.a));
+        for(const x of L){P.total++;if(!br){P.unm.push(name);continue}
+          const t=ispLblType(x.label),note=(x.mask?"/"+x.mask:"");
+          if(t==="@tun"){P.tun.push({br,ip:x.ip,note:(x.label+(note?" "+note:"")).trim()});continue}
+          if(t)P.rows.push({br,t,ip:x.ip,code:"",note});
+          else P.rows.push({br,t:ispTy().includes("სხვა")?"სხვა":ispTy()[0],ip:x.ip,code:"",note:(x.label+(note?" "+note:"")).trim()})}
+        continue}
       const prov=g(C.p),ip=g(C.i),code=g(C.c);if(!prov&&!ip&&!code)continue;P.total++;
       const br=ispFindBr(name,g(C.a));if(!br){P.unm.push(name);continue}
       let t=ispProvType(prov);if(!t)t=ispTy().includes("სხვა")?"სხვა":ispTy()[0];
-      if(!ispTy().some(x=>x===t)&&!P.types.includes(t))P.types.push(t);
-      P.rows.push({br,t,ip,code})}}
+      P.rows.push({br,t,ip,code,note:""})}}
   return P}
 function ispImpApply(rows,over,dry){const res={add:0,upd:0,same:0,skip:0,dup:0},now=ispToday(),by=me||OWNER,seen=new Set(),used=new Set(),extra=[],N=ispNorm;
   for(const x of rows){const nk=x.br.id+"|"+x.t+"|"+N(x.ip)+"|"+N(x.code);if(seen.has(nk)){res.dup++;continue}seen.add(nk);
@@ -1279,28 +1298,28 @@ function ispImpApply(rows,over,dry){const res={add:0,upd:0,same:0,skip:0,dup:0},
     const same=pool.find(l=>(!x.ip||N(l.ip)===N(x.ip))&&(!x.code||N(l.ab)===N(x.code)));
     if(same){used.add(same.id);res.same++;continue}
     const ex=pool.find(l=>(x.ip&&N(l.ip)===N(x.ip))||(x.code&&N(l.ab)===N(x.code)))||pool[0];
-    if(ex){used.add(ex.id);if(!over){res.skip++;continue}res.upd++;if(!dry){if(x.ip)ex.ip=x.ip;if(x.code)ex.ab=x.code}continue}
-    res.add++;const l={id:uid(),br:x.br.id,t:x.t,ip:x.ip,ab:x.code,ph:"",note:"",on:true};used.add(l.id);
+    if(ex){used.add(ex.id);if(!over){res.skip++;continue}res.upd++;if(!dry){if(x.ip)ex.ip=x.ip;if(x.code)ex.ab=x.code;if(x.note&&!ex.note)ex.note=x.note}continue}
+    res.add++;const l={id:uid(),br:x.br.id,t:x.t,ip:x.ip,ab:x.code,ph:"",note:x.note||"",on:true};used.add(l.id);
     if(dry)extra.push(l);else{ISP.lines.push(l);ISP.moves.push({id:uid(),d:now,k:"add",line:l.id,t:x.t,fl:"",tl:ispBn(x.br),by})}}
   return res}
 function ispDedupe(){const by={};ISP.lines.forEach(l=>(by[l.br]=by[l.br]||[]).push(l));const keep=new Set();Object.values(by).forEach(a=>ispUniq(a).forEach(l=>keep.add(l.id)));const n=ISP.lines.length-keep.size;ISP.lines=ISP.lines.filter(l=>keep.has(l.id));return n}
 async function ispDedupeGo(){const n=ispDedupe();if(!n)return toast("დუბლიკატი არ არის");await ispCommit();render();toast("წაიშალა დუბლიკატი: "+n+" — გამოაქვეყნე 🚀")}
 function ispImpDlg(){const P=ISPIMP,d=$("#dlg");d.style.width="min(640px,96vw)";d.onclose=()=>{d.style.width=""};
-  const r=ispImpApply(P.rows,P.over,true),U=[...new Set(P.unm)],todo=r.add+(P.over?r.upd:0);
-  d.innerHTML=`<h2>⬆ Excel იმპორტი</h2><p>წაკითხულია <b>${P.total}</b> სტრიქონი: ფილიალს მიება <b>${P.rows.length}</b>, ვერ მოიძებნა <b>${P.unm.length}</b>${r.dup?`, განმეორებული ფაილში <b>${r.dup}</b>`:""}.</p>
+  const RW=ispImpRows(P);P.types=[...new Set(RW.map(x=>x.t).filter(t=>!ISP.types.includes(t)))];const r=ispImpApply(RW,P.over,true),U=[...new Set(P.unm)],todo=r.add+(P.over?r.upd:0);
+  d.innerHTML=`<h2>⬆ Excel იმპორტი</h2><p>წაკითხულია <b>${P.total}</b> სტრიქონი: ფილიალს მიება <b>${RW.length}</b>, ვერ მოიძებნა <b>${P.unm.length}</b>${r.dup?`, განმეორებული ფაილში <b>${r.dup}</b>`:""}.</p>
   <p>➕ ახალი: <b>${r.add}</b> · 🔁 შესწორდება: <b>${P.over?r.upd:0}</b> · ✔ უკვე არის (უცვლელი): <b>${r.same}</b>${P.over?"":` · ⏭ გამოტოვდება: <b>${r.skip}</b>`}</p>
   ${P.types.length?`<p class="note">ახალი პროვაიდერის ტიპები დაემატება: <b>${P.types.map(esc).join(", ")}</b></p>`:""}
-  ${todo?"":`<p class="note"><b>ახალი ან შესაცვლელი არაფერია</b> — ყველაფერი უკვე შეტანილია.</p>`}
+  ${P.tun.length?`<p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" ${P.incTun?"checked":""} onchange="ISPIMP.incTun=this.checked;ispImpDlg()">ტუნელების IP-ებიც შეიტანე (${P.tun.length} ცალი, ტიპი: Tunnel)</label></p>`:""}${todo?"":`<p class="note"><b>ახალი ან შესაცვლელი არაფერია</b> — ყველაფერი უკვე შეტანილია.</p>`}
   <p><label class="c" style="display:inline-flex;padding:4px 10px"><input type="checkbox" ${P.over?"checked":""} onchange="ISPIMP.over=this.checked;ispImpDlg()">განსხვავებული მონაცემის შესწორება (იგივე ფილიალი + პროვაიდერი)</label></p>
   ${U.length?`<details><summary class="note">ვერ მოიძებნა ფილიალი (${U.length}) — გამოტოვდება</summary><div class="note" style="margin-top:6px">${U.slice(0,60).map(esc).join("<br>")}${U.length>60?"<br>…":""}</div></details>`:""}
   <div class="bar" style="margin-top:12px"><button class="p" ${todo||P.types.length?"":"disabled"} onclick="ispImpGo()">✅ შეტანა</button><button onclick="$('#dlg').close()">გაუქმება</button></div>`;
   if(!d.open)d.showModal()}
-async function ispImpGo(){const P=ISPIMP;if(!P)return;P.types.forEach(t=>{if(!ISP.types.includes(t))ISP.types.push(t)});
-  const r=ispImpApply(P.rows,P.over,false),dd=ispDedupe();await ispCommit();$("#dlg").close();ISPIMP=null;render();
+async function ispImpGo(){const P=ISPIMP;if(!P)return;const RW=ispImpRows(P);RW.forEach(x=>{if(!ISP.types.includes(x.t))ISP.types.push(x.t)});
+  const r=ispImpApply(RW,P.over,false),dd=ispDedupe();await ispCommit();$("#dlg").close();ISPIMP=null;render();
   toast(r.add||r.upd||dd?"დაემატა "+r.add+", შესწორდა "+r.upd+(r.same?", უცვლელი "+r.same:"")+(dd?", წაიშალა დუბლი "+dd:"")+" — გამოაქვეყნე 🚀":"ახალი არაფერია — ყველაფერი უკვე შეტანილია")}
 function ispImpFile(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;if(!ISP||typeof XLSX==="undefined")return toast("Excel ბიბლიოთეკა ვერ ჩაიტვირთა");
   const fr=new FileReader();fr.onload=e=>{let P;try{P=ispImpParse(XLSX.read(e.target.result,{type:"array"}))}catch(x){return toast("ფაილის წაკითხვა ვერ მოხერხდა")}
-    if(!P.total)return toast("ვერ ვიპოვე სვეტები: ფილიალი, ინტერნეტი, IP, ვირტ. ნომერი");ISPIMP=P;ispImpDlg()};fr.readAsArrayBuffer(f)}
+    if(!P.total)return toast("ვერ ვიპოვე სვეტები: ფილიალი/Name + IP ან Comments");ISPIMP=P;ispImpDlg()};fr.readAsArrayBuffer(f)}
 
 
 /* --- 🔒 Face ID / თითის ანაბეჭდი (WebAuthn): დამახსოვრებული შესვლა იხსნება მხოლოდ ბიომეტრიით --- */
